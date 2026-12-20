@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gana Shyam | Portfolio</title>
+<meta name="description" content="Gana Shyam (Magham Gana Shyam Lakshmi Sreenivas): CS student at Newton School of Technology, Bengaluru. Python, AI tools, ICPC and hackathons.">
+<style>
+  :root {
+    --bg: #0e0f12;
+    --card: #16181d;
+    --card-2: #1d2027;
+    --border: #2a2e37;
+    --text: #e9e7e3;
+    --muted: #9a978f;
+    --accent: #ff8a3d;
+    --accent-soft: rgba(255, 138, 61, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+  /* Navigation */
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(14, 15, 18, 0.85); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  nav .logo { font-weight: 800; color: var(--text); letter-spacing: .5px; }
+  nav .logo span { color: var(--accent); }
+  nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; }
+  nav ul a { color: var(--muted); font-size: 14px; }
+  nav ul a:hover { color: var(--text); text-decoration: none; }
+  @media (max-width: 640px) { nav ul { display: none; } }
+
+  /* Hero */
+  .hero { padding: 96px 0 72px; }
+  .hero .hi { color: var(--accent); font-weight: 600; margin: 0 0 10px; }
+  .hero h1 { font-size: clamp(38px, 7vw, 64px); line-height: 1.05; margin: 0 0 16px; }
+  .hero .full { color: var(--muted); font-size: 14px; letter-spacing: .4px; margin-bottom: 18px; }
+  .hero p.lead { font-size: 19px; color: #cfccc6; max-width: 640px; margin: 0 0 28px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 600;
+    border: 1px solid var(--border); color: var(--text); background: var(--card);
+  }
+  .btn:hover { border-color: var(--accent); text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #17110b; border-color: var(--accent); }
+
+  /* Sections */
+  section { padding: 56px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 28px; margin: 0 0 8px; }
+  h2 .num { color: var(--accent); font-size: 16px; margin-right: 8px; font-family: ui-monospace, Menlo, monospace; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+
+  /* Skills */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 7px 15px; font-size: 14px; }
+  .chip.main { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  /* Cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; display: flex; flex-direction: column; transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .card .tag { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { color: #c9c6bf; margin: 0 0 14px; font-size: 15px; flex: 1; }
+  .card .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .card .tech span { font-size: 12px; background: var(--card-2); border-radius: 6px; padding: 2px 8px; color: var(--muted); }
+  .card .links { display: flex; gap: 16px; font-weight: 600; font-size: 14px; }
+
+  /* Achievements */
+  .feature { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: center; }
+  @media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
+  .feature img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+  .ach-list { display: grid; gap: 16px; margin-top: 22px; }
+  .ach { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 18px 20px; }
+  .ach h3 { margin: 0 0 4px; font-size: 18px; }
+  .ach .when { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .ach p { margin: 0; color: #c9c6bf; }
+  blockquote { margin: 10px 0 0; padding: 12px 16px; background: var(--card-2); border-radius: 10px; color: #d8d5ce; font-style: italic; }
+
+  /* Contact */
+  .contact { text-align: center; padding: 72px 0 90px; }
+  .contact p { color: var(--muted); max-width: 520px; margin: 0 auto 26px; }
+  .contact .btns { justify-content: center; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 0 36px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">G<span>.</span>Shyam</a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#achievements">Achievements</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="hi">Hi, I'm</p>
+    <h1>Gana Shyam</h1>
+    <div class="full">MAGHAM GANA SHYAM LAKSHMI SREENIVAS</div>
+    <p class="lead">Computer science student at Newton School of Technology, Bengaluru. I write Python, build interactive AI tools for the browser, and love competitive programming and hackathons.</p>
+    <div class="btns">
+      <a class="btn primary" href="#projects">See my projects</a>
+      <a class="btn" href="https://github.com/shyam2008-crypto" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/gana-shyam-3b4359255/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <h2><span class="num">01</span>About me</h2>
+    <p class="sub">A first-year student who learns by building.</p>
+    <p>I'm in my first year at Newton School of Technology in Bengaluru (2026 batch). I started with Python and the fundamentals: how a computer, the terminal, operating systems and Git actually work. Now I build small but real tools that explain how large language models work. Outside class, I compete in ICPC and take part in hackathons like Smart India Hackathon.</p>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <h2><span class="num">02</span>Skills</h2>
+    <p class="sub">What I work with.</p>
+    <div class="chips">
+      <span class="chip main">Python</span>
+      <span class="chip main">JavaScript</span>
+      <span class="chip">HTML &amp; CSS</span>
+      <span class="chip">Problem solving / DSA</span>
+      <span class="chip">LLM APIs (Groq)</span>
+      <span class="chip">Transformers.js</span>
+      <span class="chip">Git &amp; GitHub</span>
+      <span class="chip">Linux terminal</span>
+      <span class="chip">Vercel</span>
+      <span class="chip">Debugging</span>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2><span class="num">03</span>Projects</h2>
+    <p class="sub">Things I've built and shipped.</p>
+    <div class="grid">
+
+      <div class="card">
+        <div class="tag">Live · AI</div>
+        <h3>LLM Pipeline Explorer</h3>
+        <p>An interactive page that shows what happens inside a language model: watch text split into tokens, then explore word embeddings in 3D. Everything runs in the browser.</p>
+        <div class="tech"><span>JavaScript</span><span>Transformers.js</span><span>Plotly</span><span>Vercel</span></div>
+        <div class="links">
+          <a href="https://llm-pipeline-explorer-flame.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
+          <a href="https://github.com/shyam2008-crypto/llm-pipeline-explorer" target="_blank" rel="noopener">Code</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tag">AI · Tool</div>
+        <h3>LLM Playground</h3>
+        <p>A single-file playground for real LLM API calls on Groq. It streams answers live and shows the model's reasoning, web-search sources, speed, token usage and the request as curl and Python code. It also has a prompt analyser that spots zero-, one- and few-shot prompts.</p>
+        <div class="tech"><span>JavaScript</span><span>Groq API</span><span>Streaming (SSE)</span><span>No dependencies</span></div>
+        <div class="links">
+          <a href="https://github.com/shyam2008-crypto/llm-playground" target="_blank" rel="noopener">Code</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Python · Fundamentals</div>
+        <h3>The Digital Detective</h3>
+        <p>A nine-mission learning project on how computers work. It covers computer basics, the terminal, operating systems, programs, number systems (with a Python number converter), Git and GitHub, and networking.</p>
+        <div class="tech"><span>Python</span><span>Terminal</span><span>Git</span><span>Networking</span></div>
+        <div class="links">
+          <a href="https://github.com/shyam2008-crypto/digital-detective-8079" target="_blank" rel="noopener">Code</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tag">Hackathon · SIH</div>
+        <h3>AI Railway Maintenance Planner</h3>
+        <p>Our Smart India Hackathon project: an AI-based system that combines maintenance work from several railway departments and schedules it into the best time blocks. It weighs train timetables and how critical each asset is, which cuts downtime and keeps more of the railway running.</p>
+        <div class="tech"><span>AI / Optimisation</span><span>Scheduling</span><span>Python</span></div>
+        <div class="links"><a href="#achievements">Read more</a></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="achievements">
+  <div class="wrap">
+    <h2><span class="num">04</span>Achievements</h2>
+    <p class="sub">Competitions and hackathons.</p>
+
+    <div class="feature">
+      <div>
+        <div class="ach">
+          <h3>ICPC Asia West 2026, Amritapuri Region</h3>
+          <div class="when">Online round · Certificate dated 3 October 2026</div>
+          <p>Took part in the ICPC Asia West Online Round 2026 (Amritapuri Region), organised by ICPC Foundation and Amrita Vishwa Vidyapeetham, in the role of debugger: finding and fixing bugs in our team's solutions under contest time pressure.</p>
+        </div>
+      </div>
+      <a href="assets/icpc-certificate.jpg" target="_blank" rel="noopener">
+        <img src="assets/icpc-certificate.jpg" alt="ICPC Asia West Online Round 2026 Amritapuri Region certificate of participation">
+      </a>
+    </div>
+
+    <div class="ach-list">
+      <div class="ach">
+        <h3>Smart India Hackathon (SIH)</h3>
+        <div class="when">Project: AI-based railway maintenance planning system</div>
+        <p>We built a system that automatically combines and schedules maintenance work from many departments into optimal time blocks.</p>
+        <blockquote>"An AI-based railway maintenance planning system that automatically combines and schedules maintenance activities from multiple departments into optimal time blocks, while considering train schedules and asset criticality, thereby reducing downtime and maximizing railway asset availability."</blockquote>
+      </div>
+      <div class="ach">
+        <h3>GOA BUILDATHON 27</h3>
+        <div class="when">Selected · 16 to 17 January 2027 · Goa</div>
+        <p>Selected for a 36-hour student build-a-thon with team The Nutcrackers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2><span class="num">05</span>Get in touch</h2>
+    <p>I'm open to internships, hackathon teams and collaborations. The fastest way to reach me is email.</p>
+    <div class="btns">
+      <a class="btn primary" href="mailto:magamsrinu@gmail.com">magamsrinu@gmail.com</a>
+      <a class="btn" href="https://www.linkedin.com/in/gana-shyam-3b4359255/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/shyam2008-crypto" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Gana Shyam · Built with plain HTML &amp; CSS</footer>
+
+</body>
+</html>
