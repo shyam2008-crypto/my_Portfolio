@@ -77,6 +77,11 @@
   .card p { color: #c9c6bf; margin: 0 0 14px; font-size: 15px; flex: 1; }
   .card .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .card .tech span { font-size: 12px; background: var(--card-2); border-radius: 6px; padding: 2px 8px; color: var(--muted); }
+  .live-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:44px 0 6px; flex-wrap:wrap; }
+  .live-head h3 { margin:0; font-size:20px; }
+  .live-head .note { color: var(--muted); font-size:13px; }
+  .live-status { color: var(--muted); font-size:14px; margin: 8px 0 0; }
+  .card .meta { color: var(--muted); font-size:13px; margin-bottom: 12px; }
   .card .links { display: flex; gap: 16px; font-weight: 600; font-size: 14px; }
 
   /* Achievements */
@@ -199,6 +204,14 @@
       </div>
 
     </div>
+
+    <!-- WHAT THIS DOES: lists my public GitHub repos live, newest first, so every repo I push shows up here without editing this page. -->
+    <div class="live-head">
+      <h3>Latest on GitHub</h3>
+      <span class="note">Updates automatically from github.com/shyam2008-crypto</span>
+    </div>
+    <div class="grid" id="live-repos"></div>
+    <p class="live-status" id="live-status">Loading my latest repositories…</p>
   </div>
 </section>
 
@@ -250,5 +263,53 @@
 
 <footer>© 2026 Gana Shyam · Built with plain HTML &amp; CSS</footer>
 
+
+<script>
+// WHAT THIS DOES: asks GitHub's public API for my repos and draws a card for each one
+// I haven't already featured above. No key needed; it runs in the visitor's browser.
+(function () {
+  var USER = "shyam2008-crypto";
+  var SKIP = ["shyam2008-crypto", "llm-pipeline-explorer", "llm-playground", "digital-detective-8079", "my_Portfolio"];
+  var grid = document.getElementById("live-repos");
+  var status = document.getElementById("live-status");
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  fetch("https://api.github.com/users/" + USER + "/repos?sort=pushed&per_page=100")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (repos) {
+      var list = repos.filter(function (r) { return !r.fork && !r.archived && SKIP.indexOf(r.name) === -1; });
+      if (!list.length) { status.textContent = "Nothing new yet."; return; }
+      list.forEach(function (r) {
+        var card = el("div", "card");
+        card.appendChild(el("div", "tag", r.language || "Repository"));
+        card.appendChild(el("h3", null, r.name.replace(/[-_]/g, " ")));
+        card.appendChild(el("p", null, r.description || "No description yet."));
+        var d = new Date(r.pushed_at);
+        card.appendChild(el("div", "meta", "Updated " + d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })));
+        var links = el("div", "links");
+        var a = el("a", null, "Code");
+        a.href = r.html_url; a.target = "_blank"; a.rel = "noopener";
+        links.appendChild(a);
+        if (r.homepage) {
+          var h = el("a", null, "Live demo ↗");
+          h.href = r.homepage; h.target = "_blank"; h.rel = "noopener";
+          links.appendChild(h);
+        }
+        card.appendChild(links);
+        grid.appendChild(card);
+      });
+      status.textContent = "";
+    })
+    .catch(function () {
+      status.innerHTML = 'Couldn\'t load right now. See everything on <a href="https://github.com/' + USER + '" target="_blank" rel="noopener">GitHub</a>.';
+    });
+})();
+</script>
 </body>
 </html>
