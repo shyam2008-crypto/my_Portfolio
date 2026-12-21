@@ -285,6 +285,19 @@
 
 
 <script>
+// WHAT THIS DOES: loads my GitHub data once from my own cached endpoint (/api/github),
+// falling back to GitHub's API directly if that endpoint is down. Both sections below use it.
+window.ghData = fetch("/api/github")
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .catch(function () {
+    var U = "https://api.github.com/users/shyam2008-crypto";
+    return Promise.all([
+      fetch(U + "/repos?sort=pushed&per_page=100").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      fetch(U + "/events/public?per_page=30").then(function (r) { return r.ok ? r.json() : []; })
+    ]).then(function (x) { return { repos: x[0], events: x[1] }; });
+  });
+</script>
+<script>
 // WHAT THIS DOES: asks GitHub's public API for my repos and draws a card for each one
 // I haven't already featured above. No key needed; it runs in the visitor's browser.
 (function () {
@@ -300,9 +313,8 @@
     return e;
   }
 
-  fetch("https://api.github.com/users/" + USER + "/repos?sort=pushed&per_page=100")
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (repos) {
+  window.ghData
+    .then(function (d) { var repos = d.repos;
       var list = repos.filter(function (r) { return !r.fork && !r.archived && SKIP.indexOf(r.name) === -1; });
       if (!list.length) { status.textContent = "Nothing new yet."; return; }
       list.forEach(function (r) {
@@ -369,9 +381,8 @@
     }
   }
 
-  fetch("https://api.github.com/users/" + USER + "/events/public?per_page=30")
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (events) {
+  window.ghData
+    .then(function (d) { var events = d.events || [];
       var shown = 0, seen = {};
       events.forEach(function (e) {
         if (shown >= 8) return;
