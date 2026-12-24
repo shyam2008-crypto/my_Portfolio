@@ -665,7 +665,7 @@ window.ghData = fetch("/api/github")
 <script>
 // WHAT THIS DOES: skill bars. Each one fills when it scrolls into view.
 (function () {
-  var skills = [["Python", 85], ["Problem solving / DSA", 70], ["HTML & CSS", 75], ["Git & GitHub", 75], ["LLM APIs & prompting", 65]];
+  var skills = [["Python", 85], ["HTML & CSS", 75], ["Git & GitHub", 75], ["LLM APIs & prompting", 65]];
   var box = $("#skillbars");
   box.innerHTML = skills.map(function (s) {
     return '<div class="sk"><div class="row"><span>' + esc(s[0]) + '</span><span>' + s[1] + '%</span></div><div class="bar"><i data-w="' + s[1] + '"></i></div></div>';
@@ -729,7 +729,7 @@ window.ghData = fetch("/api/github")
     help: function () { return 'Commands:\n  <span class="c">neofetch</span>     system info, hacker style\n  <span class="c">snake</span>        play a game\n  <span class="c">theme</span>        matrix | cyber | stark\n  <span class="c">whoami</span>       who I am\n  <span class="c">about</span>        a little more\n  <span class="c">skills</span>       what I work with\n  <span class="c">projects</span>     what I\'ve built\n  <span class="c">repos</span>        my latest GitHub repos (live)\n  <span class="c">achievements</span> competitions and hackathons\n  <span class="c">resume</span>       download my resume\n  <span class="c">contact</span>      how to reach me\n  <span class="c">github</span> / <span class="c">linkedin</span>  open my profiles\n  <span class="c">matrix</span>       toggle the green rain\n  <span class="c">date</span>, <span class="c">echo</span>, <span class="c">clear</span>, <span class="c">history</span>'; },
     whoami: function () { return "Gana Shyam (Magham Gana Shyam Lakshmi Sreenivas)\nFirst-year B.Tech CSE (AI & ML) · Newton School of Technology, Bengaluru"; },
     about: function () { return "I learn by building. Started with Python and how computers work;\nnow I build browser tools that explain how LLMs work."; },
-    skills: function () { return "core:   Python, HTML/CSS, DSA\nai:     LLM APIs (Groq)\ntools:  Git, GitHub Actions, Linux, Vercel, ffmpeg"; },
+    skills: function () { return "core:   Python, HTML/CSS\nai:     LLM APIs (Groq)\ntools:  Git, GitHub Actions, Linux, Vercel, ffmpeg"; },
     projects: function () { return '1. LLM Pipeline Explorer  <a href="https://llm-pipeline-explorer-flame.vercel.app" target="_blank" rel="noopener">live</a>\n2. LLM Playground         <a href="https://llm-playground-rho-five.vercel.app" target="_blank" rel="noopener">live</a>\n3. The Digital Detective  <a href="https://github.com/' + USER + '/digital-detective-8079" target="_blank" rel="noopener">code</a>\n4. AI Railway Maintenance Planner (SIH)'; },
     achievements: function () { return "▸ ICPC Asia West 2026, Amritapuri: online round, team debugger\n▸ Smart India Hackathon: AI railway maintenance planner\n▸ GOA BUILDATHON 27: selected, 16–17 Jan 2027"; },
     resume: function () { var a = document.createElement("a"); a.href = "assets/Gana_Shyam_Resume.pdf"; a.download = ""; a.click(); return "downloading resume.pdf …"; },
@@ -892,7 +892,7 @@ $("#copyMail").addEventListener("click", function () {
 // it spins slowly, you can drag to rotate it, and nearby nodes are linked like neurons.
 (function () {
   var cv = $("#net"), ctx = cv.getContext("2d");
-  var labels = ["Python", "JS", "LLMs", "Git", "Linux", "DSA", "HTML", "CSS", "Groq", "AI/ML", "Vercel", "ICPC", "SIH", "Embeddings", "Tokens", "SSE"];
+  var labels = ["Python", "LLMs", "Git", "Linux", "HTML", "CSS", "Groq", "AI/ML", "Vercel", "ICPC", "SIH", "Embeddings", "Tokens", "SSE"];
   var pts = [], N = 70, i;
   for (i = 0; i < N; i++) {                         // spread points evenly on a sphere (Fibonacci sphere)
     var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
@@ -944,7 +944,7 @@ $("#copyMail").addEventListener("click", function () {
 <script>
 // WHAT THIS DOES: the endless scrolling strip of tech names under the hero.
 (function () {
-  var items = ["Python", "LLMs", "Groq", "Git", "GitHub Actions", "Linux", "Vercel", "ffmpeg", "DSA", "ICPC", "Hackathons"];
+  var items = ["Python", "LLMs", "Groq", "Git", "GitHub Actions", "Linux", "Vercel", "ffmpeg", "ICPC", "Hackathons"];
   var html = items.map(function (t) { return "<span>" + t + "</span>"; }).join("");
   $("#mq").innerHTML = html + html;   // twice, so the loop is seamless
 })();
@@ -1073,7 +1073,7 @@ $("#copyMail").addEventListener("click", function () {
   var C = window.termCmds;
   C.neofetch = function () {
     var art = ["   ███████╗", "   ██╔════╝", "   ███████╗", "   ╚════██║", "   ███████║", "   ╚══════╝"];
-    var info = ["guest@shyam.os", "──────────────", "OS:     shyam.os v4.0", "Host:   Newton School of Technology", "Shell:  python3 / bash", "Focus:  AI · LLMs · DSA", "Theme:  " + document.body.dataset.theme, "Uptime: class of 2030"];
+    var info = ["guest@shyam.os", "──────────────", "OS:     shyam.os v4.0", "Host:   Newton School of Technology", "Shell:  python3 / bash", "Focus:  AI · LLMs", "Theme:  " + document.body.dataset.theme, "Uptime: class of 2030"];
     var out = [];
     for (var i = 0; i < Math.max(art.length, info.length); i++) out.push('<span class="art">' + (art[i] || "           ") + "</span>   " + esc(info[i] || ""));
     return out.join("\n");
