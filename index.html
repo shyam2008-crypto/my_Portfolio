@@ -3,266 +3,541 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gana Shyam | Portfolio</title>
-<meta name="description" content="Gana Shyam (Magham Gana Shyam Lakshmi Sreenivas): CS student at Newton School of Technology, Bengaluru. Python, AI tools, ICPC and hackathons.">
+<title>Gana Shyam // shyam.os</title>
+<meta name="description" content="Gana Shyam (Magham Gana Shyam Lakshmi Sreenivas): CS student at Newton School of Technology, Bengaluru. Python, AI tools for the browser, ICPC and hackathons.">
+<meta property="og:title" content="Gana Shyam // shyam.os">
+<meta property="og:description" content="Python, AI tools for the browser, ICPC and hackathons. Type 'help' in the terminal.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23000'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%2300ff41' font-family='monospace'>&gt;_</text></svg>">
 <style>
+  /* WHAT THIS DOES: the whole look. Black screen, Matrix green, monospace headings. */
   :root {
-    --bg: #0e0f12;
-    --card: #16181d;
-    --card-2: #1d2027;
-    --border: #2a2e37;
-    --text: #e9e7e3;
-    --muted: #9a978f;
-    --accent: #ff8a3d;
-    --accent-soft: rgba(255, 138, 61, 0.12);
+    --bg: #000;
+    --panel: rgba(4, 14, 8, 0.78);
+    --panel-2: rgba(10, 28, 16, 0.85);
+    --line: rgba(var(--rgb), 0.18);
+    --line-2: rgba(var(--rgb), 0.4);
+    --green: #00ff41;
+    --rgb: 0, 255, 65;
+    --green-2: #7dffa0;
+    --green-3: #00a32a;
+    --dim: #6f9c7c;
+    --text: #d8f5df;
+    --head: #eafff0; --body: #b5d9bf; --surface: #000; --navbg: rgba(0,0,0,.72); --modal: #020a05; --ink: #000;
+    --scan: .18; --vig: .85; --c2: #22d3ff; --c3: #b28dff; --rain-op: .22;
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  a { color: var(--accent); text-decoration: none; }
+  body { margin: 0; background: var(--bg); transition: color .6s; color: var(--text); font: 16px/1.65 var(--sans); overflow-x: hidden; }
+  ::selection { background: var(--green); color: var(--ink); }
+  a { color: var(--green); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; position: relative; z-index: 2; }
 
-  /* Navigation */
-  nav {
-    position: sticky; top: 0; z-index: 5;
-    background: rgba(14, 15, 18, 0.85); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-  }
+  /* Matrix rain canvas and the scanline/vignette overlay */
+  #rain { position: fixed; inset: 0; z-index: 0; opacity: var(--rain-op); transition: opacity 1s; pointer-events: none; }
+  .crt { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,var(--scan)) 0 1px, transparent 1px 3px),
+                radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,var(--vig)) 100%); }
+  #glow { position: fixed; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle, rgba(var(--rgb),.10), transparent 65%); transform: translate(-50%,-50%); left: -999px; top: -999px; }
+
+  /* Boot screen */
+  #boot { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; align-items: center; justify-content: center;
+    font: 14px/1.8 var(--mono); color: var(--green); transition: opacity .5s; }
+  #boot.done { opacity: 0; pointer-events: none; }
+  #boot pre { margin: 0; min-width: 300px; white-space: pre-wrap; }
+
+  /* Nav + scroll progress */
+  nav { position: sticky; top: 0; z-index: 10; background: var(--navbg); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
-  nav .logo { font-weight: 800; color: var(--text); letter-spacing: .5px; }
-  nav .logo span { color: var(--accent); }
-  nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; }
-  nav ul a { color: var(--muted); font-size: 14px; }
-  nav ul a:hover { color: var(--text); text-decoration: none; }
-  @media (max-width: 640px) { nav ul { display: none; } }
+  .logo { font: 700 16px var(--mono); color: var(--green); }
+  .logo .cur { animation: blink 1s steps(1) infinite; }
+  nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font: 13px var(--mono); }
+  nav ul a { color: var(--dim); }
+  nav ul a:hover, nav ul a.on { color: var(--green); text-decoration: none; }
+  #progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  @media (max-width: 720px) { nav ul { display: none; } }
 
   /* Hero */
-  .hero { padding: 96px 0 72px; }
-  .hero .hi { color: var(--accent); font-weight: 600; margin: 0 0 10px; }
-  .hero h1 { font-size: clamp(38px, 7vw, 64px); line-height: 1.05; margin: 0 0 16px; }
-  .hero .full { color: var(--muted); font-size: 14px; letter-spacing: .4px; margin-bottom: 18px; }
-  .hero p.lead { font-size: 19px; color: #cfccc6; max-width: 640px; margin: 0 0 28px; }
+  .hero { min-height: calc(100vh - 58px); display: flex; align-items: center; padding: 60px 0; }
+  .prompt { font: 14px var(--mono); color: var(--dim); margin: 0 0 14px; }
+  .prompt b { color: var(--green); font-weight: 400; }
+  h1 { font: 800 clamp(44px, 9vw, 96px)/1 var(--mono); margin: 0 0 12px; color: var(--head); letter-spacing: -2px;
+    text-shadow: 0 0 18px rgba(var(--rgb),.35); position: relative; }
+  h1 .g { color: var(--green); }
+  .glitch:hover { animation: glitch .35s steps(2) 2; }
+  .full { font: 12px var(--mono); color: var(--dim); letter-spacing: 2px; margin-bottom: 22px; }
+  .typed { font: 600 clamp(18px, 3vw, 26px) var(--mono); color: var(--green); min-height: 1.6em; margin-bottom: 18px; }
+  .typed::after { content: "█"; margin-left: 4px; animation: blink 1s steps(1) infinite; }
+  .lead { font-size: 18px; color: var(--body); max-width: 640px; margin: 0 0 30px; }
   .btns { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn {
-    display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 600;
-    border: 1px solid var(--border); color: var(--text); background: var(--card);
-  }
-  .btn:hover { border-color: var(--accent); text-decoration: none; }
-  .btn.primary { background: var(--accent); color: #17110b; border-color: var(--accent); }
+  .btn { font: 600 14px var(--mono); padding: 12px 18px; border: 1px solid var(--line-2); color: var(--green); background: rgba(var(--rgb),.04);
+    border-radius: 4px; transition: .2s; display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  .btn:hover { background: rgba(var(--rgb),.12); box-shadow: 0 0 18px rgba(var(--rgb),.25); text-decoration: none; }
+  .btn.solid { background: var(--green); color: var(--ink); border-color: var(--green); }
+  .btn.solid:hover { background: var(--green-2); }
+  .hint { font: 12px var(--mono); color: var(--dim); margin-top: 26px; }
+  kbd { font: 11px var(--mono); border: 1px solid var(--line-2); border-radius: 3px; padding: 1px 6px; color: var(--green); }
+
+  /* Stats strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 46px; max-width: 760px; }
+  .stat { background: var(--surface); padding: 16px 18px; }
+  .stat .n { font: 800 30px var(--mono); color: var(--green); }
+  .stat .l { font: 12px var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
   /* Sections */
-  section { padding: 56px 0; border-top: 1px solid var(--border); }
-  h2 { font-size: 28px; margin: 0 0 8px; }
-  h2 .num { color: var(--accent); font-size: 16px; margin-right: 8px; font-family: ui-monospace, Menlo, monospace; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
+  section { padding: 90px 0; }
+  .h2 { font: 700 13px var(--mono); color: var(--green); letter-spacing: 3px; text-transform: uppercase; margin: 0 0 8px; }
+  h2 { font: 800 clamp(28px, 4.5vw, 42px)/1.15 var(--mono); margin: 0 0 12px; color: var(--head); }
+  .sub { color: var(--dim); margin: 0 0 34px; max-width: 640px; }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
 
-  /* Skills */
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-  .chip { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 7px 15px; font-size: 14px; }
-  .chip.main { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(3px); }
 
-  /* Cards */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 22px; display: flex; flex-direction: column; transition: border-color .2s, transform .2s;
-  }
-  .card:hover { border-color: var(--accent); transform: translateY(-3px); }
-  .card .tag { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
-  .card h3 { margin: 0 0 8px; font-size: 19px; }
-  .card p { color: #c9c6bf; margin: 0 0 14px; font-size: 15px; flex: 1; }
-  .card .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .card .tech span { font-size: 12px; background: var(--card-2); border-radius: 6px; padding: 2px 8px; color: var(--muted); }
-  .live-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:44px 0 6px; flex-wrap:wrap; }
-  .live-head h3 { margin:0; font-size:20px; }
-  .live-head .note { color: var(--muted); font-size:13px; }
-  .live-status { color: var(--muted); font-size:14px; margin: 8px 0 0; }
-  .card .meta { color: var(--muted); font-size:13px; margin-bottom: 12px; }
-  .chart { background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 16px; overflow-x:auto; margin-top: 12px; }
-  .chart img { display:block; width:100%; min-width: 640px; height:auto; }
-  .feed { list-style:none; padding:0; margin: 14px 0 0; display:grid; gap:10px; }
-  .feed li { background: var(--card); border:1px solid var(--border); border-radius: 12px; padding: 12px 14px; display:flex; justify-content:space-between; gap:14px; align-items:baseline; flex-wrap:wrap; }
-  .feed .what { color: var(--text); font-size: 15px; }
-  .feed .what a { color: var(--accent); text-decoration:none; font-weight:600; }
-  .feed .when { color: var(--muted); font-size: 13px; white-space:nowrap; }
-  .card .links { display: flex; gap: 16px; font-weight: 600; font-size: 14px; }
+  /* About */
+  .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 26px; }
+  @media (max-width: 800px) { .about { grid-template-columns: 1fr; } }
+  .about .panel { padding: 26px; }
+  .json { font: 13px/1.8 var(--mono); color: var(--text); white-space: pre-wrap; margin: 0; }
+  .json .k { color: var(--green-2); } .json .s { color: #ffd479; } .json .p { color: var(--dim); }
 
-  /* Achievements */
-  .feature { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: center; }
-  @media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
-  .feature img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
-  .ach-list { display: grid; gap: 16px; margin-top: 22px; }
-  .ach { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 18px 20px; }
-  .ach h3 { margin: 0 0 4px; font-size: 18px; }
-  .ach .when { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
-  .ach p { margin: 0; color: #c9c6bf; }
-  blockquote { margin: 10px 0 0; padding: 12px 16px; background: var(--card-2); border-radius: 10px; color: #d8d5ce; font-style: italic; }
+  /* Skills: bars */
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 34px; }
+  .sk { font: 13px var(--mono); }
+  .sk .row { display: flex; justify-content: space-between; color: var(--text); margin-bottom: 6px; }
+  .sk .row span:last-child { color: var(--dim); }
+  .bar { height: 6px; background: rgba(var(--rgb),.08); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green-3), var(--green)); box-shadow: 0 0 10px var(--green); transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+  .tag { font: 12px var(--mono); border: 1px solid var(--line); color: var(--green-2); padding: 5px 11px; border-radius: 3px; background: rgba(var(--rgb),.04); }
+
+  /* Terminal */
+  .term { overflow: hidden; }
+  .term .bar-top { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(var(--rgb),.05); }
+  .term .dot { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; } .term .dot:nth-child(2) { background: #febc2e; } .term .dot:nth-child(3) { background: #28c840; }
+  .term .title { font: 12px var(--mono); color: var(--dim); margin-left: 10px; }
+  #out { font: 14px/1.7 var(--mono); padding: 16px 18px 4px; height: 360px; overflow-y: auto; white-space: pre-wrap; color: var(--text); }
+  #out .c { color: var(--green); } #out .e { color: #ff6b6b; } #out .d { color: var(--dim); } #out a { color: var(--green-2); }
+  .inrow { display: flex; align-items: center; gap: 8px; padding: 0 18px 16px; font: 14px var(--mono); }
+  .inrow label { color: var(--green); white-space: nowrap; }
+  #cmd { flex: 1; background: transparent; border: 0; outline: 0; color: var(--head); font: 14px var(--mono); caret-color: var(--green); }
+  .chipsc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chipsc button { font: 12px var(--mono); background: transparent; color: var(--dim); border: 1px dashed var(--line-2); border-radius: 3px; padding: 4px 10px; cursor: pointer; }
+  .chipsc button:hover { color: var(--green); border-style: solid; }
+
+  /* Projects */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .card { padding: 22px; display: flex; flex-direction: column; transition: border-color .25s, box-shadow .25s, transform .15s; transform-style: preserve-3d; will-change: transform; }
+  .card:hover { border-color: var(--line-2); box-shadow: 0 0 30px rgba(var(--rgb),.12); }
+  .card .kind { font: 11px var(--mono); color: var(--green); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1.6s infinite; }
+  .card h3 { font: 700 19px var(--mono); margin: 0 0 8px; color: var(--head); }
+  .card p { color: var(--body); font-size: 15px; margin: 0 0 14px; flex: 1; }
+  .card .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .card .tech span { font: 11px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; }
+  .card .links { display: flex; gap: 16px; font: 600 13px var(--mono); flex-wrap: wrap; }
+  .card .meta { font: 12px var(--mono); color: var(--dim); margin-bottom: 12px; }
+  .preview { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; height: 0; transition: height .4s; background: var(--surface); }
+  .preview.open { height: 260px; }
+  .preview iframe { width: 200%; height: 520px; border: 0; transform: scale(.5); transform-origin: 0 0; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--green); font: inherit; cursor: pointer; }
+  .linkbtn:hover { text-decoration: underline; }
+  .subhead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 56px 0 14px; }
+  .subhead h3 { font: 700 20px var(--mono); margin: 0; color: var(--head); }
+  .subhead span { font: 12px var(--mono); color: var(--dim); }
+  .status { font: 13px var(--mono); color: var(--dim); }
+  .chart { padding: 16px; overflow-x: auto; }
+  .chart img { display: block; width: 100%; min-width: 660px; }
+  .feed { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+  .feed li { font: 13px var(--mono); padding: 11px 14px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .feed li::before { content: "$"; color: var(--green); margin-right: 10px; }
+  .feed .what { flex: 1; } .feed .when { color: var(--dim); white-space: nowrap; }
+
+  /* Timeline */
+  .tl { position: relative; padding-left: 30px; }
+  .tl::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--green), transparent); }
+  .ev { position: relative; padding: 20px 22px; margin-bottom: 18px; }
+  .ev::before { content: ""; position: absolute; left: -28px; top: 26px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--green); box-shadow: 0 0 10px var(--green); }
+  .ev .when { font: 12px var(--mono); color: var(--green); margin-bottom: 4px; }
+  .ev h3 { font: 700 18px var(--mono); margin: 0 0 6px; color: var(--head); }
+  .ev p { margin: 0; color: var(--body); }
+  .ev blockquote { margin: 12px 0 0; padding: 12px 16px; border-left: 2px solid var(--green); background: rgba(var(--rgb),.05); color: var(--body); font-style: italic; font-size: 15px; }
+  .ev .cert { display: block; margin-top: 14px; max-width: 420px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ev .cert img { display: block; width: 100%; filter: grayscale(.3) contrast(1.05); transition: filter .3s; }
+  .ev .cert:hover img { filter: none; }
 
   /* Contact */
-  .contact { text-align: center; padding: 72px 0 90px; }
-  .contact p { color: var(--muted); max-width: 520px; margin: 0 auto 26px; }
+  .contact { text-align: center; padding: 110px 0 120px; }
+  .contact h2 { font-size: clamp(32px, 6vw, 60px); }
   .contact .btns { justify-content: center; }
-  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 0 36px; border-top: 1px solid var(--border); }
+  .copied { font: 12px var(--mono); color: var(--green); height: 18px; margin-top: 12px; }
+  footer { position: relative; z-index: 2; text-align: center; font: 12px var(--mono); color: var(--dim); padding: 24px 0 40px; border-top: 1px solid var(--line); }
+
+  /* Toast */
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(80px); z-index: 60; font: 13px var(--mono);
+    background: var(--surface); color: var(--green); border: 1px solid var(--green); padding: 10px 16px; border-radius: 4px; transition: transform .3s; box-shadow: 0 0 20px rgba(var(--rgb),.3); }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @keyframes glitch { 0% { transform: translate(2px,-1px); text-shadow: -3px 0 #ff00c1, 3px 0 #00fff9; } 50% { transform: translate(-2px,1px); text-shadow: 3px 0 #ff00c1, -3px 0 #00fff9; } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+
+  /* ===== v3 additions ===== */
+  /* WHAT THIS DOES: colour themes. Each one just swaps the variables above. */
+  body[data-theme="cyber"] { --green: #22d3ff; --rgb: 34, 211, 255; --green-2: #9be9ff; --green-3: #0077ff; --dim: #6b8fa3; --text: #d9f3ff; }
+  body[data-theme="stark"] { --green: #ff3b30; --rgb: 255, 59, 48; --green-2: #ffc93c; --green-3: #b30000; --dim: #a3807a; --text: #ffe9e3; }
+  body[data-theme="stark"] h1 .g, body[data-theme="stark"] .json .s { color: #ffc93c; }
+
+  /* custom cursor */
+  @media (pointer: fine) {
+    body.cc, body.cc a, body.cc button, body.cc input { cursor: none; }
+    #cdot, #cring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 70; border-radius: 50%; transform: translate(-50%,-50%); }
+    #cdot { width: 6px; height: 6px; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    #cring { width: 34px; height: 34px; border: 1px solid rgba(var(--rgb),.6); transition: width .2s, height .2s, background .2s; }
+    #cring.big { width: 60px; height: 60px; background: rgba(var(--rgb),.08); }
+  }
+  @media (pointer: coarse) { #cdot, #cring { display: none; } }
+
+  /* nav extras */
+  .navr { display: flex; align-items: center; gap: 14px; font: 12px var(--mono); }
+  #clock { color: var(--dim); }
+  .ibtn { font: 12px var(--mono); color: var(--green); background: rgba(var(--rgb),.05); border: 1px solid var(--line-2); border-radius: 4px; padding: 5px 9px; cursor: pointer; }
+  .ibtn:hover { background: rgba(var(--rgb),.15); }
+  @media (max-width: 900px) { #clock { display: none; } }
+
+  /* hero 3D network */
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: center; }
+  .hero-l { min-width: 0; }
+  .hero-r { position: relative; aspect-ratio: 1; }
+  #net { width: 100%; height: 100%; display: block; }
+  .hero-r .cap { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font: 11px var(--mono); color: var(--dim); }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero-r { max-width: 380px; margin: 0 auto; } }
+
+  /* scrolling marquee of tech */
+  .marquee { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(var(--rgb),.03); position: relative; z-index: 2; }
+  .marquee .track { display: flex; gap: 46px; width: max-content; padding: 14px 0; animation: slide 32s linear infinite; font: 600 14px var(--mono); color: var(--dim); white-space: nowrap; }
+  .marquee .track span::before { content: "◆ "; color: var(--green); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  /* language chart */
+  .langs { display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center; padding: 24px; margin-top: 34px; }
+  .langs canvas { width: 200px; height: 200px; }
+  .langs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font: 13px var(--mono); }
+  .langs li { display: flex; align-items: center; gap: 10px; }
+  .langs li i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .langs li b { margin-left: auto; color: var(--dim); font-weight: 400; }
+  @media (max-width: 640px) { .langs { grid-template-columns: 1fr; justify-items: center; } }
+
+  /* project filters + modal */
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: -14px 0 24px; }
+  .filters button { font: 12px var(--mono); background: transparent; color: var(--dim); border: 1px solid var(--line); border-radius: 3px; padding: 6px 12px; cursor: pointer; }
+  .filters button.on, .filters button:hover { color: var(--ink); background: var(--green); border-color: var(--green); }
+  .card.hide { display: none; }
+  .overlay { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.75); backdrop-filter: blur(6px); display: none; align-items: flex-start; justify-content: center; padding: 12vh 16px 16px; }
+  .overlay.open { display: flex; }
+  .modal { width: 100%; max-width: 640px; background: var(--modal); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 0 50px rgba(var(--rgb),.2); overflow: hidden; animation: pop .2s ease; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal .mh { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--dim); }
+  .modal .mb { padding: 20px 22px 24px; }
+  .modal h3 { font: 700 22px var(--mono); color: var(--head); margin: 0 0 10px; }
+  .modal ul { margin: 10px 0 16px; padding-left: 18px; color: var(--body); }
+  .xbtn { background: none; border: 0; color: var(--dim); font: 18px var(--mono); cursor: pointer; }
+  /* command palette */
+  #pal input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); outline: 0; color: var(--head); font: 16px var(--mono); padding: 16px 18px; caret-color: var(--green); }
+  #pal ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow-y: auto; }
+  #pal li { font: 14px var(--mono); padding: 10px 12px; border-radius: 4px; color: var(--text); display: flex; justify-content: space-between; cursor: pointer; }
+  #pal li span { color: var(--dim); font-size: 12px; }
+  #pal li.sel { background: rgba(var(--rgb),.14); color: var(--green); }
+
+  /* snake game inside the terminal */
+  #snakeWrap { display: none; padding: 0 18px 16px; }
+  #snakeWrap.on { display: block; }
+  #snake { display: block; border: 1px solid var(--line-2); background: #000; max-width: 100%; }
+  #snakeWrap p { font: 12px var(--mono); color: var(--dim); margin: 8px 0 0; }
+  #out .art { color: var(--green); }
+
+  /* decrypt text effect leaves headings stable */
+  .scr { display: inline-block; }
+
+  /* ===== v4: colours, mechanisms ===== */
+  body[data-theme="cyber"] { --c2: #b28dff; --c3: #ff7ab6; }
+  body[data-theme="stark"] { --c2: #ffc93c; --c3: #ff7a00; }
+
+  /* the sky behind everything */
+  #sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  /* colourful aurora blobs */
+  .blob { position: absolute; width: 46vw; height: 46vw; border-radius: 50%; filter: blur(90px); opacity: var(--blob-op, .28); mix-blend-mode: screen; animation: float 18s ease-in-out infinite alternate; }
+  .blob.b1 { background: var(--green); left: -10vw; top: -10vw; }
+  .blob.b2 { background: var(--c2); right: -12vw; top: 20vh; animation-duration: 22s; }
+  .blob.b3 { background: var(--c3); left: 25vw; bottom: -20vw; animation-duration: 26s; }
+  @keyframes float { to { transform: translate(8vw, 6vh) scale(1.15); } }
+
+  /* gradient name + gradient borders on hover */
+  h1 .g { background: linear-gradient(90deg, var(--green), var(--c2), var(--c3), var(--green)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+  @keyframes shine { to { background-position: 300% 0; } }
+  .card, .panel { position: relative; }
+  .card::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(130deg, var(--green), var(--c2), var(--c3)); opacity: 0; transition: opacity .3s;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .card:hover::after { opacity: 1; }
+  .h2 { background: linear-gradient(90deg, var(--green), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+
+
+  /* nav gear that turns as you scroll */
+  .logo { display: inline-flex; align-items: center; gap: 8px; }
+  #navGear { width: 18px; height: 18px; fill: var(--green); }
+
+  /* mechanisms section */
+  .mech { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 860px) { .mech { grid-template-columns: 1fr; } }
+  .mech .panel { padding: 20px; }
+  .mech h3 { font: 700 17px var(--mono); margin: 0 0 4px; color: var(--head); }
+  .mech .cap2 { font: 12px var(--mono); color: var(--dim); margin: 0 0 12px; }
+  #gears { width: 100%; height: 300px; display: block; }
+  #fourbar { width: 100%; height: 300px; display: block; }
+  .ctrl { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; font: 12px var(--mono); color: var(--text); margin-top: 10px; }
+  .ctrl input { accent-color: var(--green); width: 100%; }
+  .readout { font: 12px var(--mono); margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--green); background: rgba(var(--rgb),.06); color: var(--text); white-space: pre-wrap; }
 </style>
 </head>
 <body>
 
+<!-- WHAT THIS DOES: a one-second fake boot screen, then it fades away. Click or press any key to skip. -->
+<!-- WHAT THIS DOES: soft colour blobs drifting behind the page. -->
+<div id="sky" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+<div id="boot"><pre id="bootText"></pre></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
+<div id="toast"></div>
+<div id="cdot"></div><div id="cring"></div>
+
 <nav>
   <div class="wrap">
-    <a class="logo" href="#top">G<span>.</span>Shyam</a>
-    <ul>
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#achievements">Achievements</a></li>
-      <li><a href="#contact">Contact</a></li>
-      <li><a href="assets/Gana_Shyam_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+    <a class="logo" href="#top"><svg id="navGear" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>~/shyam<span class="cur">_</span></a>
+    <ul id="navlinks">
+      <li><a href="#about">./about</a></li>
+      <li><a href="#skills">./skills</a></li>
+      <li><a href="#terminal">./terminal</a></li>
+      <li><a href="#projects">./projects</a></li>
+      <li><a href="#mechanisms">./mechanisms</a></li>
+      <li><a href="#achievements">./achievements</a></li>
+      <li><a href="#contact">./contact</a></li>
     </ul>
+    <div class="navr">
+      <span id="clock" title="My local time in Bengaluru"></span>
+      <button class="ibtn" id="themeBtn" title="Switch colour theme">theme</button>
+      <button class="ibtn" id="palBtn" title="Command palette">⌘K</button>
+    </div>
   </div>
+  <div id="progress"></div>
 </nav>
 
 <header class="hero" id="top">
   <div class="wrap">
-    <p class="hi">Hi, I'm</p>
-    <h1>Gana Shyam</h1>
+   <div class="hero-l">
+    <p class="prompt"><b>shyam@nst</b>:~$ whoami</p>
+    <h1 class="glitch">Gana <span class="g">Shyam</span></h1>
     <div class="full">MAGHAM GANA SHYAM LAKSHMI SREENIVAS</div>
-    <p class="lead">B.Tech CSE (AI &amp; ML) student at Newton School of Technology, Bengaluru. I write Python, build interactive AI tools for the browser, and love competitive programming and hackathons.</p>
+    <div class="typed" id="typed" aria-live="polite"></div>
+    <p class="lead">Computer science student at Newton School of Technology, Bengaluru. I write Python, build interactive AI tools that run in the browser, and compete in ICPC and hackathons.</p>
     <div class="btns">
-      <a class="btn primary" href="#projects">See my projects</a>
-      <a class="btn" href="assets/Gana_Shyam_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+      <a class="btn solid" href="#projects">&gt; view_projects</a>
+      <a class="btn" href="assets/Gana_Shyam_Resume.pdf" download>&#8595; resume.pdf</a>
       <a class="btn" href="https://github.com/shyam2008-crypto" target="_blank" rel="noopener">GitHub</a>
       <a class="btn" href="https://www.linkedin.com/in/gana-shyam-3b4359255/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
+    <div class="stats">
+      <div class="stat"><div class="n" data-count="0" id="repoCount">0</div><div class="l">public repos</div></div>
+      <div class="stat"><div class="n" data-count="2">0</div><div class="l">live AI apps</div></div>
+      <div class="stat"><div class="n" data-count="3">0</div><div class="l">competitions</div></div>
+      <div class="stat"><div class="n" data-count="2030">0</div><div class="l">class of</div></div>
+    </div>
+    <p class="hint">Press <kbd>Ctrl</kbd>+<kbd>K</kbd> for the command palette, <kbd>/</kbd> for the terminal.</p>
+   </div>
+   <div class="hero-r" aria-hidden="true">
+     <canvas id="net"></canvas>
+     <div class="cap">drag to rotate · a neural net of my stack</div>
+   </div>
   </div>
 </header>
 
+<div class="marquee" aria-hidden="true"><div class="track" id="mq"></div></div>
+
 <section id="about">
   <div class="wrap">
-    <h2><span class="num">01</span>About me</h2>
-    <p class="sub">A first-year student who learns by building.</p>
-    <p>I'm a first-year B.Tech Computer Science and Engineering (AI &amp; ML) student at Newton School of Technology in Bengaluru, class of 2030. I started with Python and the fundamentals: how a computer, the terminal, operating systems and Git actually work. Now I build small but real tools that explain how large language models work. Outside class, I compete in ICPC and take part in hackathons like Smart India Hackathon.</p>
+    <p class="h2 reveal">01 // about</p>
+    <h2 class="reveal">I learn by building.</h2>
+    <div class="about">
+      <div class="panel reveal">
+        <p style="margin-top:0">I'm a first-year B.Tech Computer Science and Engineering (AI &amp; ML) student at Newton School of Technology in Bengaluru, class of 2030. I started with Python and the fundamentals: how a computer, the terminal, operating systems and Git actually work.</p>
+        <p>Now I build small but real tools that explain how large language models work, from tokenizers and embeddings to live, streaming API calls.</p>
+        <p style="margin-bottom:0">Outside class, I compete in ICPC and take part in hackathons like Smart India Hackathon and GOA BUILDATHON.</p>
+      </div>
+      <div class="panel reveal">
+<pre class="json"><span class="p">{</span>
+  <span class="k">"name"</span>: <span class="s">"Gana Shyam"</span>,
+  <span class="k">"role"</span>: <span class="s">"CS student"</span>,
+  <span class="k">"school"</span>: <span class="s">"Newton School of Technology"</span>,
+  <span class="k">"city"</span>: <span class="s">"Bengaluru, IN"</span>,
+  <span class="k">"focus"</span>: [<span class="s">"Python"</span>, <span class="s">"AI/ML"</span>, <span class="s">"LLMs"</span>],
+  <span class="k">"open_to"</span>: [<span class="s">"internships"</span>, <span class="s">"hackathon teams"</span>],
+  <span class="k">"status"</span>: <span class="s">"learning in progress"</span>
+<span class="p">}</span></pre>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="skills">
   <div class="wrap">
-    <h2><span class="num">02</span>Skills</h2>
-    <p class="sub">What I work with.</p>
-    <div class="chips">
-      <span class="chip main">Python</span>
-      <span class="chip">HTML &amp; CSS</span>
-      <span class="chip">LLM APIs (Groq)</span>
-      <span class="chip">Git &amp; GitHub</span>
-      <span class="chip">Linux terminal</span>
-      <span class="chip">Vercel</span>
-      <span class="chip">Debugging</span>
+    <p class="h2 reveal">02 // skills</p>
+    <h2 class="reveal">What I work with.</h2>
+    <p class="sub reveal">Bars show where I spend the most time right now, not a claim of mastery.</p>
+    <div class="skills reveal" id="skillbars"></div>
+    <div class="tags reveal">
+      <span class="tag">Transformers.js</span><span class="tag">Groq API</span><span class="tag">Streaming (SSE)</span><span class="tag">Plotly</span>
+      <span class="tag">Linux terminal</span><span class="tag">Vercel</span><span class="tag">GitHub Actions</span><span class="tag">ffmpeg</span><span class="tag">Debugging</span>
     </div>
+    <!-- WHAT THIS DOES: a donut chart of the languages across my public GitHub repos, worked out live. -->
+    <div class="panel langs reveal"><canvas id="donut" width="400" height="400"></canvas><div><p class="h2" style="margin-bottom:12px">languages across my repos</p><ul id="langList"><li>loading…</li></ul></div></div>
+  </div>
+</section>
+
+<section id="terminal">
+  <div class="wrap">
+    <p class="h2 reveal">03 // terminal</p>
+    <h2 class="reveal">Explore me from the command line.</h2>
+    <div class="panel term reveal">
+      <div class="bar-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">guest@shyam.os: ~</span></div>
+      <div id="out" aria-live="polite"></div>
+      <div id="snakeWrap"><canvas id="snake" width="400" height="240"></canvas><p>arrow keys / WASD to move · Esc to quit</p></div>
+      <div class="inrow"><label for="cmd">guest@shyam.os:~$</label><input id="cmd" autocomplete="off" spellcheck="false" placeholder="type help and press Enter"></div>
+    </div>
+    <div class="chipsc reveal" id="quick"></div>
   </div>
 </section>
 
 <section id="projects">
   <div class="wrap">
-    <h2><span class="num">03</span>Projects</h2>
-    <p class="sub">Things I've built and shipped.</p>
-    <div class="grid">
-
-      <div class="card">
-        <div class="tag">Live · AI</div>
+    <p class="h2 reveal">04 // projects</p>
+    <h2 class="reveal">Things I've built and shipped.</h2>
+    <p class="sub reveal">Hit "preview" on a live project to try it right here, or "details" for the story.</p>
+    <div class="filters reveal" id="filters"><button class="on" data-f="all">all</button><button data-f="ai">ai</button><button data-f="python">python</button><button data-f="hackathon">hackathon</button></div>
+    <div class="grid" id="featured">
+      <div class="card panel reveal tilt" data-cat="ai" data-k="explorer">
+        <div class="kind"><span class="live-dot"></span>Live · AI</div>
         <h3>LLM Pipeline Explorer</h3>
-        <p>An interactive page that shows what happens inside a language model: watch text split into tokens, then explore word embeddings in 3D. Everything runs in the browser.</p>
+        <div class="preview" data-src="https://llm-pipeline-explorer-flame.vercel.app"></div>
+        <p>See what happens inside a language model: watch text split into tokens, then explore sentence embeddings in 3D. Everything runs in the browser.</p>
         <div class="tech"><span>JavaScript</span><span>Transformers.js</span><span>Plotly</span><span>Vercel</span></div>
         <div class="links">
-          <a href="https://llm-pipeline-explorer-flame.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-          <a href="https://github.com/shyam2008-crypto/llm-pipeline-explorer" target="_blank" rel="noopener">Code</a>
+          <button class="linkbtn pv">preview</button>
+          <button class="linkbtn det">details</button>
+          <a href="https://llm-pipeline-explorer-flame.vercel.app" target="_blank" rel="noopener">live ↗</a>
+          <a href="https://github.com/shyam2008-crypto/llm-pipeline-explorer" target="_blank" rel="noopener">code</a>
         </div>
       </div>
-
-      <div class="card">
-        <div class="tag">Live · AI</div>
+      <div class="card panel reveal tilt" data-cat="ai" data-k="playground">
+        <div class="kind"><span class="live-dot"></span>Live · AI</div>
         <h3>LLM Playground</h3>
-        <p>A single-file playground for real LLM API calls on Groq. It streams answers live and shows the model's reasoning, web-search sources, speed, token usage and the request as curl and Python code. It also has a prompt analyser that spots zero-, one- and few-shot prompts.</p>
-        <div class="tech"><span>JavaScript</span><span>Groq API</span><span>Streaming (SSE)</span><span>No dependencies</span></div>
+        <div class="preview" data-src="https://llm-playground-rho-five.vercel.app"></div>
+        <p>A single-file playground for real LLM calls on Groq. It streams answers live and shows reasoning, sources, speed, token usage and the request as curl and Python, plus a prompt analyser.</p>
+        <div class="tech"><span>JavaScript</span><span>Groq API</span><span>SSE</span><span>No dependencies</span></div>
         <div class="links">
-          <a href="https://llm-playground-rho-five.vercel.app" target="_blank" rel="noopener">Live demo ↗</a>
-          <a href="https://github.com/shyam2008-crypto/llm-playground" target="_blank" rel="noopener">Code</a>
+          <button class="linkbtn pv">preview</button>
+          <button class="linkbtn det">details</button>
+          <a href="https://llm-playground-rho-five.vercel.app" target="_blank" rel="noopener">live ↗</a>
+          <a href="https://github.com/shyam2008-crypto/llm-playground" target="_blank" rel="noopener">code</a>
         </div>
       </div>
-
-      <div class="card">
-        <div class="tag">Python · Fundamentals</div>
+      <div class="card panel reveal tilt" data-cat="python" data-k="detective">
+        <div class="kind">Python · Fundamentals</div>
         <h3>The Digital Detective</h3>
-        <p>A nine-mission learning project on how computers work. It covers computer basics, the terminal, operating systems, programs, number systems (with a Python number converter), Git and GitHub, and networking.</p>
+        <p>A nine-mission learning project on how computers work: the terminal, operating systems, programs, number systems (with a Python converter), Git and GitHub, and networking.</p>
         <div class="tech"><span>Python</span><span>Terminal</span><span>Git</span><span>Networking</span></div>
-        <div class="links">
-          <a href="https://github.com/shyam2008-crypto/digital-detective-8079" target="_blank" rel="noopener">Code</a>
-        </div>
+        <div class="links"><button class="linkbtn det">details</button><a href="https://github.com/shyam2008-crypto/digital-detective-8079" target="_blank" rel="noopener">code</a></div>
       </div>
-
-      <div class="card">
-        <div class="tag">Hackathon · SIH</div>
+      <div class="card panel reveal tilt" data-cat="hackathon python" data-k="railway">
+        <div class="kind">Hackathon · SIH</div>
         <h3>AI Railway Maintenance Planner</h3>
-        <p>Our Smart India Hackathon project: an AI-based system that combines maintenance work from several railway departments and schedules it into the best time blocks. It weighs train timetables and how critical each asset is, which cuts downtime and keeps more of the railway running.</p>
+        <p>An AI system that combines maintenance work from several railway departments and schedules it into the best time blocks, weighing train timetables and how critical each asset is.</p>
         <div class="tech"><span>AI / Optimisation</span><span>Scheduling</span><span>Python</span></div>
-        <div class="links"><a href="#achievements">Read more</a></div>
+        <div class="links"><button class="linkbtn det">details</button><a href="#achievements">achievements</a></div>
       </div>
-
     </div>
 
-    <!-- WHAT THIS DOES: lists my public GitHub repos live, newest first, so every repo I push shows up here without editing this page. -->
-    <div class="live-head">
-      <h3>Latest on GitHub</h3>
-      <span class="note">Updates automatically from github.com/shyam2008-crypto</span>
-    </div>
+    <!-- WHAT THIS DOES: lists my newer public repos live, so each new repo appears here on its own. -->
+    <div class="subhead reveal"><h3>$ ls ~/github --latest</h3><span>auto-updates from github.com/shyam2008-crypto</span></div>
     <div class="grid" id="live-repos"></div>
-    <p class="live-status" id="live-status">Loading my latest repositories…</p>
+    <p class="status" id="live-status">loading repositories…</p>
 
-    <!-- WHAT THIS DOES: my GitHub contribution calendar plus my latest public activity (pushes, pull requests, comments, new repos), loaded live every time the page opens. -->
-    <div class="live-head">
-      <h3>My GitHub activity</h3>
-      <span class="note">Live, updates every day I contribute</span>
-    </div>
-    <div class="chart" id="gh-chart">
-      <img src="https://ghchart.rshah.org/ff8a3d/shyam2008-crypto" alt="GitHub contribution calendar for shyam2008-crypto" loading="lazy"
-           onerror="document.getElementById('gh-chart').style.display='none'">
+    <!-- WHAT THIS DOES: contribution calendar plus my latest public GitHub activity. -->
+    <div class="subhead reveal"><h3>$ git log --all --me</h3><span>live activity</span></div>
+    <div class="panel chart reveal" id="gh-chart">
+      <img src="https://ghchart.rshah.org/00ff41/shyam2008-crypto" alt="GitHub contribution calendar for shyam2008-crypto" loading="lazy" onerror="document.getElementById('gh-chart').style.display='none'">
     </div>
     <ul class="feed" id="gh-feed"></ul>
-    <p class="live-status" id="feed-status">Loading recent activity…</p>
+    <p class="status" id="feed-status">loading activity…</p>
+  </div>
+</section>
+
+<section id="mechanisms">
+  <div class="wrap">
+    <p class="h2 reveal">05 // mechanisms</p>
+    <h2 class="reveal">Engineering in motion.</h2>
+    <p class="sub reveal">From my Mechanisms course, simulated live in the browser. Scroll faster and the gears spin faster.</p>
+    <div class="mech">
+      <div class="panel reveal">
+        <h3>Gear train</h3>
+        <p class="cap2">three spur gears meshing · driver turns the rest</p>
+        <canvas id="gears"></canvas>
+        <div class="ctrl"><span>driver teeth</span><input type="range" id="gT1" min="12" max="32" step="2" value="24"><span id="gT1v">24</span>
+          <span>speed</span><input type="range" id="gSp" min="0" max="3" step="0.1" value="1"><span id="gSpv">1.0×</span></div>
+        <div class="readout" id="gOut"></div>
+      </div>
+      <div class="panel reveal">
+        <h3>Four-bar linkage</h3>
+        <p class="cap2">crank → coupler → rocker · the dotted line is the coupler curve</p>
+        <canvas id="fourbar"></canvas>
+        <div class="ctrl"><span>crank a</span><input type="range" id="fA" min="20" max="90" value="40"><span id="fAv">40</span>
+          <span>rocker c</span><input type="range" id="fC" min="60" max="160" value="110"><span id="fCv">110</span></div>
+        <div class="readout" id="fOut"></div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="achievements">
   <div class="wrap">
-    <h2><span class="num">04</span>Achievements</h2>
-    <p class="sub">Competitions and hackathons.</p>
-
-    <div class="feature">
-      <div>
-        <div class="ach">
-          <h3>ICPC Asia West 2026, Amritapuri Region</h3>
-          <div class="when">Online round · Certificate dated 3 October 2026</div>
-          <p>Took part in the ICPC Asia West Online Round 2026 (Amritapuri Region), organised by ICPC Foundation and Amrita Vishwa Vidyapeetham, in the role of debugger: finding and fixing bugs in our team's solutions under contest time pressure.</p>
-        </div>
+    <p class="h2 reveal">06 // achievements</p>
+    <h2 class="reveal">Competitions and hackathons.</h2>
+    <div class="tl">
+      <div class="ev panel reveal">
+        <div class="when">16–17 Jan 2027 · Goa · upcoming</div>
+        <h3>GOA BUILDATHON 27</h3>
+        <p>Selected for a 36-hour student build-a-thon with team The Nutcrackers.</p>
       </div>
-      <a href="assets/icpc-certificate.jpg" target="_blank" rel="noopener">
-        <img src="assets/icpc-certificate.jpg" alt="ICPC Asia West Online Round 2026 Amritapuri Region certificate of participation">
-      </a>
-    </div>
-
-    <div class="ach-list">
-      <div class="ach">
-        <h3>Smart India Hackathon (SIH)</h3>
-        <div class="when">Project: AI-based railway maintenance planning system</div>
+      <div class="ev panel reveal">
+        <div class="when">Oct 2026 · Certificate dated 3 Oct 2026</div>
+        <h3>ICPC Asia West 2026, Amritapuri Region</h3>
+        <p>Took part in the online round, organised by ICPC Foundation and Amrita Vishwa Vidyapeetham, as the team's debugger: finding and fixing bugs in our solutions under contest pressure.</p>
+        <a class="cert" href="assets/icpc-certificate.jpg" target="_blank" rel="noopener"><img src="assets/icpc-certificate.jpg" alt="ICPC Asia West Online Round 2026 certificate of participation" loading="lazy"></a>
+      </div>
+      <div class="ev panel reveal">
+        <div class="when">Smart India Hackathon</div>
+        <h3>AI-based railway maintenance planning</h3>
         <p>We built a system that automatically combines and schedules maintenance work from many departments into optimal time blocks.</p>
         <blockquote>"An AI-based railway maintenance planning system that automatically combines and schedules maintenance activities from multiple departments into optimal time blocks, while considering train schedules and asset criticality, thereby reducing downtime and maximizing railway asset availability."</blockquote>
-      </div>
-      <div class="ach">
-        <h3>GOA BUILDATHON 27</h3>
-        <div class="when">Selected · 16 to 17 January 2027 · Goa</div>
-        <p>Selected for a 36-hour student build-a-thon with team The Nutcrackers.</p>
       </div>
     </div>
   </div>
@@ -270,141 +545,730 @@
 
 <section class="contact" id="contact">
   <div class="wrap">
-    <h2><span class="num">05</span>Get in touch</h2>
-    <p>I'm open to internships, hackathon teams and collaborations. The fastest way to reach me is email.</p>
-    <div class="btns">
-      <a class="btn primary" href="mailto:magamsrinu5@gmail.com">magamsrinu5@gmail.com</a>
-      <a class="btn" href="assets/Gana_Shyam_Resume.pdf" download>Download resume</a>
+    <p class="h2 reveal">07 // contact</p>
+    <h2 class="reveal">Let's build something.</h2>
+    <p class="sub reveal" style="margin:0 auto 30px">Open to internships, hackathon teams and collaborations. Email is the fastest way to reach me.</p>
+    <div class="btns reveal">
+      <button class="btn solid" id="copyMail">&gt; copy email</button>
+      <a class="btn" href="mailto:magamsrinu5@gmail.com">magamsrinu5@gmail.com</a>
       <a class="btn" href="https://www.linkedin.com/in/gana-shyam-3b4359255/" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn" href="https://github.com/shyam2008-crypto" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </section>
 
-<footer>© 2026 Gana Shyam · Built with plain HTML &amp; CSS</footer>
+<div class="overlay" id="projOv"><div class="modal" role="dialog" aria-modal="true"><div class="mh"><span id="projPath">~/projects</span><button class="xbtn" data-close>×</button></div><div class="mb" id="projBody"></div></div></div>
+<div class="overlay" id="palOv"><div class="modal" id="pal" role="dialog" aria-modal="true"><input id="palIn" placeholder="type a command or search…" autocomplete="off"><ul id="palList"></ul></div></div>
 
+<footer>© 2026 Gana Shyam · hand-built in plain HTML, CSS &amp; JS · there is no spoon.</footer>
 
 <script>
-// WHAT THIS DOES: loads my GitHub data once from my own cached endpoint (/api/github),
-// falling back to GitHub's API directly if that endpoint is down. Both sections below use it.
+// WHAT THIS DOES: shared settings and small helpers used by everything below.
+var USER = "shyam2008-crypto";
+var EMAIL = "magamsrinu5@gmail.com";
+var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(s) { return document.querySelector(s); }
+function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 1800); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+// WHAT THIS DOES: loads my GitHub repos and events once, from my cached /api/github endpoint,
+// or straight from GitHub's API if that endpoint isn't there (for example when opened locally).
 window.ghData = fetch("/api/github")
   .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
   .catch(function () {
-    var U = "https://api.github.com/users/shyam2008-crypto";
+    var U = "https://api.github.com/users/" + USER;
     return Promise.all([
       fetch(U + "/repos?sort=pushed&per_page=100").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }),
       fetch(U + "/events/public?per_page=30").then(function (r) { return r.ok ? r.json() : []; })
     ]).then(function (x) { return { repos: x[0], events: x[1] }; });
   });
 </script>
+
 <script>
-// WHAT THIS DOES: asks GitHub's public API for my repos and draws a card for each one
-// I haven't already featured above. No key needed; it runs in the visitor's browser.
+// WHAT THIS DOES: the boot screen. Prints a few lines, then fades out.
 (function () {
-  var USER = "shyam2008-crypto";
-  var SKIP = ["shyam2008-crypto", "llm-pipeline-explorer", "llm-playground", "digital-detective-8079", "my_Portfolio"];
-  var grid = document.getElementById("live-repos");
-  var status = document.getElementById("live-status");
-
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text) e.textContent = text;
-    return e;
-  }
-
-  window.ghData
-    .then(function (d) { var repos = d.repos;
-      var list = repos.filter(function (r) { return !r.fork && !r.archived && SKIP.indexOf(r.name) === -1; });
-      if (!list.length) { status.textContent = "Nothing new yet."; return; }
-      list.forEach(function (r) {
-        var card = el("div", "card");
-        card.appendChild(el("div", "tag", r.language || "Repository"));
-        card.appendChild(el("h3", null, r.name.replace(/[-_]/g, " ")));
-        card.appendChild(el("p", null, r.description || "No description yet."));
-        var d = new Date(r.pushed_at);
-        card.appendChild(el("div", "meta", "Updated " + d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })));
-        var links = el("div", "links");
-        var a = el("a", null, "Code");
-        a.href = r.html_url; a.target = "_blank"; a.rel = "noopener";
-        links.appendChild(a);
-        if (r.homepage) {
-          var h = el("a", null, "Live demo ↗");
-          h.href = r.homepage; h.target = "_blank"; h.rel = "noopener";
-          links.appendChild(h);
-        }
-        card.appendChild(links);
-        grid.appendChild(card);
-      });
-      status.textContent = "";
-    })
-    .catch(function () {
-      status.innerHTML = 'Couldn\'t load right now. See everything on <a href="https://github.com/' + USER + '" target="_blank" rel="noopener">GitHub</a>.';
-    });
+  var boot = $("#boot"), pre = $("#bootText");
+  var lines = ["> booting shyam.os v4.0", "> loading python runtime ........ ok", "> mounting projects ............. ok", "> connecting to github ........... ok", "> welcome."];
+  function done() { boot.classList.add("done"); }
+  if (REDUCED || sessionStorage.getItem("booted")) { done(); return; }
+  sessionStorage.setItem("booted", "1");
+  var i = 0;
+  (function next() { if (i < lines.length) { pre.textContent += lines[i++] + "\n"; setTimeout(next, 210); } else setTimeout(done, 300); })();
+  boot.addEventListener("click", done);
+  window.addEventListener("keydown", done, { once: true });
 })();
 </script>
 
 <script>
-// WHAT THIS DOES: reads my latest public GitHub events and turns each one into a plain sentence,
-// so contributions to other people's projects (like pull requests) show up too.
+// WHAT THIS DOES: the falling green "Matrix" characters in the background.
 (function () {
-  var USER = "shyam2008-crypto";
-  var feed = document.getElementById("gh-feed");
-  var status = document.getElementById("feed-status");
+  var c = $("#rain"), ctx = c.getContext("2d"), cols, drops, size = 16, running = true;
+  var chars = "アカサタナハマヤラワ0123456789<>/{}[]=+*PYTHON".split("");
+  function resize() { c.width = innerWidth; c.height = innerHeight; cols = Math.floor(c.width / size); drops = []; for (var i = 0; i < cols; i++) drops[i] = Math.random() * -50; }
+  function draw() {
+    if (!running) return;
+    ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,0.08)"; ctx.fillRect(0, 0, c.width, c.height); ctx.globalCompositeOperation = "source-over";
+    ctx.font = size + "px monospace";
+    for (var i = 0; i < cols; i++) {
+      ctx.fillStyle = Math.random() > .975 ? "#ffffff" : (window.RAIN_C || "#00ff41");
+      ctx.fillText(chars[(Math.random() * chars.length) | 0], i * size, drops[i] * size);
+      if (drops[i] * size > c.height && Math.random() > .975) drops[i] = 0;
+      drops[i]++;
+    }
+    setTimeout(function () { requestAnimationFrame(draw); }, 45);
+  }
+  resize(); addEventListener("resize", resize);
+  if (!REDUCED) draw();
+  // the terminal's "matrix" command calls this to switch the rain on and off
+  window.toggleRain = function () { running = !running; c.style.display = running ? "" : "none"; if (running) draw(); return running; };
+})();
+</script>
 
-  function link(repo) {
-    var a = document.createElement("a");
-    a.href = "https://github.com/" + repo; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = repo.indexOf(USER + "/") === 0 ? repo.slice(USER.length + 1) : repo;
-    return a;
+<script>
+// WHAT THIS DOES: the soft glow that follows the mouse, the scroll progress bar,
+// the active link in the menu, and the "/" shortcut that jumps to the terminal.
+(function () {
+  var glow = $("#glow"), bar = $("#progress");
+  addEventListener("mousemove", function (e) { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; });
+  var links = document.querySelectorAll("#navlinks a");
+  addEventListener("scroll", function () {
+    var h = document.documentElement;
+    bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
+    var cur = null;
+    document.querySelectorAll("section[id]").forEach(function (s) { if (s.getBoundingClientRect().top < 140) cur = s.id; });
+    links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + cur); });
+  }, { passive: true });
+  addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); $("#terminal").scrollIntoView(); setTimeout(function () { $("#cmd").focus(); }, 400); }
+  });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: types out my roles one by one in the hero, then deletes and types the next.
+(function () {
+  var roles = ["Python developer", "AI / LLM tinkerer", "ICPC competitor", "hackathon builder", "B.Tech CSE (AI & ML) @ NST"];
+  var el = $("#typed"), r = 0, i = 0, del = false;
+  if (REDUCED) { el.textContent = roles[0]; return; }
+  (function tick() {
+    var w = roles[r];
+    el.textContent = "> " + w.slice(0, i);
+    if (!del && i < w.length) i++;
+    else if (!del) { del = true; return setTimeout(tick, 1400); }
+    else if (i > 0) i--;
+    else { del = false; r = (r + 1) % roles.length; }
+    setTimeout(tick, del ? 35 : 70);
+  })();
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: skill bars. Each one fills when it scrolls into view.
+(function () {
+  var skills = [["Python", 85], ["Problem solving / DSA", 70], ["HTML & CSS", 75], ["Git & GitHub", 75], ["LLM APIs & prompting", 65]];
+  var box = $("#skillbars");
+  box.innerHTML = skills.map(function (s) {
+    return '<div class="sk"><div class="row"><span>' + esc(s[0]) + '</span><span>' + s[1] + '%</span></div><div class="bar"><i data-w="' + s[1] + '"></i></div></div>';
+  }).join("");
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: fades sections in as you scroll, fills skill bars, and counts up the hero numbers.
+(function () {
+  function count(el) {
+    var to = +el.dataset.count, start = null;
+    if (REDUCED) { el.textContent = to; return; }
+    function step(t) { if (!start) start = t; var p = Math.min((t - start) / 1200, 1); el.textContent = Math.floor(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
   }
-  function ago(iso) {
-    var days = Math.floor((Date.now() - new Date(iso)) / 86400000);
-    if (days <= 0) return "today";
-    if (days === 1) return "yesterday";
-    if (days < 30) return days + " days ago";
-    return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      e.target.querySelectorAll && e.target.querySelectorAll(".bar i").forEach(function (b) { b.style.width = b.dataset.w + "%"; });
+      io.unobserve(e.target);
+    });
+  }, { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  window.countUp = count;
+  setTimeout(function () { document.querySelectorAll(".stat .n").forEach(function (n) { if (n.id !== "repoCount") count(n); }); }, REDUCED ? 0 : 1400);
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: tilts project cards in 3D toward the mouse, and opens a live, scaled-down
+// preview of a deployed project inside its card when you press "preview".
+(function () {
+  function tilt(card) {
+    if (REDUCED) return;
+    card.addEventListener("mousemove", function (e) {
+      var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      card.style.transform = "perspective(800px) rotateY(" + (x * 6) + "deg) rotateX(" + (-y * 6) + "deg)";
+    });
+    card.addEventListener("mouseleave", function () { card.style.transform = ""; });
   }
+  document.querySelectorAll(".tilt").forEach(tilt);
+  window.addTilt = tilt;
+  document.querySelectorAll(".pv").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var pv = b.closest(".card").querySelector(".preview");
+      if (!pv.firstChild) { var f = document.createElement("iframe"); f.src = pv.dataset.src; f.loading = "lazy"; f.title = "Live preview"; pv.appendChild(f); }
+      var open = pv.classList.toggle("open");
+      b.textContent = open ? "close preview" : "preview";
+    });
+  });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the interactive terminal. Visitors type commands and get answers about me.
+(function () {
+  var out = $("#out"), input = $("#cmd"), history = [], hi = 0;
+  var cmds = {
+    help: function () { return 'Commands:\n  <span class="c">neofetch</span>     system info, hacker style\n  <span class="c">snake</span>        play a game\n  <span class="c">theme</span>        matrix | cyber | stark\n  <span class="c">whoami</span>       who I am\n  <span class="c">about</span>        a little more\n  <span class="c">skills</span>       what I work with\n  <span class="c">projects</span>     what I\'ve built\n  <span class="c">repos</span>        my latest GitHub repos (live)\n  <span class="c">achievements</span> competitions and hackathons\n  <span class="c">resume</span>       download my resume\n  <span class="c">contact</span>      how to reach me\n  <span class="c">github</span> / <span class="c">linkedin</span>  open my profiles\n  <span class="c">matrix</span>       toggle the green rain\n  <span class="c">date</span>, <span class="c">echo</span>, <span class="c">clear</span>, <span class="c">history</span>'; },
+    whoami: function () { return "Gana Shyam (Magham Gana Shyam Lakshmi Sreenivas)\nFirst-year B.Tech CSE (AI & ML) · Newton School of Technology, Bengaluru"; },
+    about: function () { return "I learn by building. Started with Python and how computers work;\nnow I build browser tools that explain how LLMs work."; },
+    skills: function () { return "core:   Python, HTML/CSS, DSA\nai:     LLM APIs (Groq)\ntools:  Git, GitHub Actions, Linux, Vercel, ffmpeg"; },
+    projects: function () { return '1. LLM Pipeline Explorer  <a href="https://llm-pipeline-explorer-flame.vercel.app" target="_blank" rel="noopener">live</a>\n2. LLM Playground         <a href="https://llm-playground-rho-five.vercel.app" target="_blank" rel="noopener">live</a>\n3. The Digital Detective  <a href="https://github.com/' + USER + '/digital-detective-8079" target="_blank" rel="noopener">code</a>\n4. AI Railway Maintenance Planner (SIH)'; },
+    achievements: function () { return "▸ ICPC Asia West 2026, Amritapuri: online round, team debugger\n▸ Smart India Hackathon: AI railway maintenance planner\n▸ GOA BUILDATHON 27: selected, 16–17 Jan 2027"; },
+    resume: function () { var a = document.createElement("a"); a.href = "assets/Gana_Shyam_Resume.pdf"; a.download = ""; a.click(); return "downloading resume.pdf …"; },
+    contact: function () { return 'email:    <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>\nlinkedin: <a href="https://www.linkedin.com/in/gana-shyam-3b4359255/" target="_blank" rel="noopener">gana-shyam</a>\ngithub:   <a href="https://github.com/' + USER + '" target="_blank" rel="noopener">' + USER + '</a>'; },
+    github: function () { open("https://github.com/" + USER, "_blank"); return "opening GitHub …"; },
+    linkedin: function () { open("https://www.linkedin.com/in/gana-shyam-3b4359255/", "_blank"); return "opening LinkedIn …"; },
+    matrix: function () { return window.toggleRain() ? "rain: on" : "rain: off"; },
+    date: function () { return new Date().toString(); },
+    history: function () { return history.map(function (h, i) { return (i + 1) + "  " + esc(h); }).join("\n") || "(empty)"; },
+    clear: function () { out.innerHTML = ""; return null; },
+    sudo: function () { return '<span class="e">nice try.</span> but you can hire me instead: type <span class="c">contact</span>'; },
+    ls: function () { return "about  skills  projects  achievements  resume.pdf  contact"; },
+    repos: function () {
+      print('<span class="d">fetching from GitHub …</span>');
+      window.ghData.then(function (d) {
+        var list = d.repos.filter(function (r) { return !r.fork; }).slice(0, 8);
+        print(list.map(function (r) { return '<a href="' + r.html_url + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>  <span class="d">' + esc(r.language || "") + '</span>'; }).join("\n"));
+      }).catch(function () { print('<span class="e">GitHub is not answering right now.</span>'); });
+      return null;
+    }
+  };
+  cmds.cat = cmds.ls;
+  window.termCmds = cmds; window.termPrint = function (h) { print(h); };
+  function print(html) { var d = document.createElement("div"); d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; }
+  function run(raw) {
+    var line = raw.trim(); if (!line) return;
+    history.push(line); hi = history.length;
+    print('<span class="c">guest@shyam.os:~$</span> ' + esc(line));
+    var parts = line.split(/\s+/), name = parts[0].toLowerCase();
+    if (name === "echo") return print(esc(parts.slice(1).join(" ")));
+    if (name === "cat" && parts[1]) name = parts[1].replace(/\.(txt|md|pdf)$/, "");
+    var fn = cmds[name];
+    var res = fn ? fn() : '<span class="e">command not found: ' + esc(name) + '</span>. Type <span class="c">help</span>.';
+    if (res !== null) print(res);
+  }
+  print('<span class="d">shyam.os v4.0 — type</span> <span class="c">help</span> <span class="d">to see what you can do.</span>');
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { run(input.value); input.value = ""; }
+    else if (e.key === "ArrowUp") { if (hi > 0) input.value = history[--hi]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { hi = Math.min(history.length, hi + 1); input.value = history[hi] || ""; e.preventDefault(); }
+    else if (e.key === "Tab") { e.preventDefault(); var m = Object.keys(cmds).filter(function (k) { return k.indexOf(input.value) === 0; }); if (m.length === 1) input.value = m[0]; else if (m.length) print('<span class="d">' + m.join("  ") + '</span>'); }
+  });
+  window.termRun = run;
+  $(".term").addEventListener("click", function () { input.focus(); });
+  $("#quick").innerHTML = ["help", "whoami", "projects", "repos", "achievements", "contact", "matrix"].map(function (c) { return '<button data-c="' + c + '">' + c + '</button>'; }).join("");
+  $("#quick").addEventListener("click", function (e) { var c = e.target.dataset.c; if (c) { run(c); input.focus(); } });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: draws a card for each newer repo I haven't featured, sets the live repo count,
+// and turns my latest public GitHub events into plain sentences.
+(function () {
+  var SKIP = ["shyam2008-crypto", "llm-pipeline-explorer", "llm-playground", "digital-detective-8079", "my_Portfolio"];
+  var grid = $("#live-repos"), status = $("#live-status"), feed = $("#gh-feed"), fstatus = $("#feed-status");
+  function fmt(iso) { return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+  function ago(iso) { var d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 30 ? d + " days ago" : fmt(iso); }
   function describe(e) {
     var p = e.payload || {};
     switch (e.type) {
-      case "PushEvent": return "Pushed code to ";
-      case "CreateEvent": return p.ref_type === "repository" ? "Created repository " : "Created " + p.ref_type + " in ";
-      case "PullRequestEvent": return (p.action === "closed" && p.pull_request && p.pull_request.merged ? "Got a pull request merged in " : (p.action === "opened" ? "Opened a pull request in " : "Updated a pull request in "));
-      case "IssueCommentEvent": return "Commented in ";
-      case "IssuesEvent": return (p.action === "opened" ? "Opened an issue in " : "Updated an issue in ");
-      case "PullRequestReviewEvent": return "Reviewed a pull request in ";
-      case "ForkEvent": return "Forked ";
-      case "WatchEvent": return "Starred ";
-      case "ReleaseEvent": return "Published a release in ";
+      case "PushEvent": return "pushed code to ";
+      case "CreateEvent": return p.ref_type === "repository" ? "created repo " : "created " + p.ref_type + " in ";
+      case "PullRequestEvent": return p.action === "closed" && p.pull_request && p.pull_request.merged ? "got a PR merged in " : p.action === "opened" ? "opened a PR in " : "updated a PR in ";
+      case "IssueCommentEvent": return "commented in ";
+      case "IssuesEvent": return p.action === "opened" ? "opened an issue in " : "updated an issue in ";
+      case "PullRequestReviewEvent": return "reviewed a PR in ";
+      case "ForkEvent": return "forked ";
+      case "WatchEvent": return "starred ";
+      case "ReleaseEvent": return "released in ";
       default: return null;
     }
   }
+  window.ghData.then(function (d) {
+    var repos = d.repos || [], cnt = $("#repoCount");
+    cnt.dataset.count = repos.filter(function (r) { return !r.fork; }).length;
+    window.countUp(cnt);
+    var list = repos.filter(function (r) { return !r.fork && !r.archived && SKIP.indexOf(r.name) === -1; }).slice(0, 9);
+    grid.innerHTML = list.map(function (r) {
+      return '<div class="card panel tilt"><div class="kind">' + esc(r.language || "repository") + '</div><h3>' + esc(r.name.replace(/[-_]/g, " ")) + '</h3><p>' + esc(r.description || "No description yet.") + '</p><div class="meta">updated ' + fmt(r.pushed_at) + '</div><div class="links"><a href="' + r.html_url + '" target="_blank" rel="noopener">code</a>' + (r.homepage ? '<a href="' + esc(r.homepage) + '" target="_blank" rel="noopener">live ↗</a>' : '') + '</div></div>';
+    }).join("");
+    grid.querySelectorAll(".tilt").forEach(window.addTilt);
+    status.textContent = list.length ? "" : "nothing new yet.";
 
-  window.ghData
-    .then(function (d) { var events = d.events || [];
-      var shown = 0, seen = {};
-      events.forEach(function (e) {
-        if (shown >= 8) return;
-        var text = describe(e);
-        if (!text) return;
-        var key = text + e.repo.name + new Date(e.created_at).toDateString();
-        if (seen[key]) return;          // one line per action, repo and day
-        seen[key] = true;
-        var li = document.createElement("li");
-        var what = document.createElement("span"); what.className = "what";
-        what.appendChild(document.createTextNode(text));
-        what.appendChild(link(e.repo.name));
-        var when = document.createElement("span"); when.className = "when"; when.textContent = ago(e.created_at);
-        li.appendChild(what); li.appendChild(when);
-        feed.appendChild(li);
-        shown++;
-      });
-      status.textContent = shown ? "" : "No public activity in the last 90 days.";
-    })
-    .catch(function () {
-      status.innerHTML = 'Couldn\'t load activity right now. See it on <a href="https://github.com/' + USER + '" target="_blank" rel="noopener">GitHub</a>.';
+    var shown = 0, seen = {}, html = "";
+    (d.events || []).forEach(function (e) {
+      if (shown >= 8) return;
+      var t = describe(e); if (!t) return;
+      var key = t + e.repo.name + new Date(e.created_at).toDateString(); if (seen[key]) return; seen[key] = 1;
+      var name = e.repo.name.indexOf(USER + "/") === 0 ? e.repo.name.slice(USER.length + 1) : e.repo.name;
+      html += '<li class="panel"><span class="what">' + t + '<a href="https://github.com/' + e.repo.name + '" target="_blank" rel="noopener">' + esc(name) + '</a></span><span class="when">' + ago(e.created_at) + '</span></li>';
+      shown++;
     });
+    feed.innerHTML = html;
+    fstatus.textContent = shown ? "" : "no public activity in the last 90 days.";
+  }).catch(function () {
+    status.innerHTML = 'couldn\'t load right now. see <a href="https://github.com/' + USER + '" target="_blank" rel="noopener">GitHub</a>.';
+    fstatus.textContent = "";
+    $("#repoCount").textContent = "—";
+  });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the "copy email" button puts my email on the clipboard.
+$("#copyMail").addEventListener("click", function () {
+  (navigator.clipboard ? navigator.clipboard.writeText(EMAIL) : Promise.reject()).then(function () { toast("email copied ✓"); }, function () { location.href = "mailto:" + EMAIL; });
+});
+</script>
+<script>
+// WHAT THIS DOES: colour themes (Matrix green, Cyber blue, Stark red/gold). Remembers your pick.
+(function () {
+  var THEMES = ["matrix", "cyber", "stark"];
+  var CHART = { matrix: "00ff41", cyber: "22d3ff", stark: "ff3b30" };
+  window.setTheme = function (t) {
+    if (THEMES.indexOf(t) === -1) return false;
+    document.body.dataset.theme = t;
+    localStorage.setItem("theme", t);
+    window.RAIN_C = getComputedStyle(document.body).getPropertyValue("--green").trim();
+    var img = document.querySelector("#gh-chart img");
+    if (img) img.src = "https://ghchart.rshah.org/" + CHART[t] + "/" + USER;
+    document.dispatchEvent(new Event("themechange"));
+    return true;
+  };
+  setTheme(localStorage.getItem("theme") || "matrix");
+  $("#themeBtn").addEventListener("click", function () {
+    var next = THEMES[(THEMES.indexOf(document.body.dataset.theme) + 1) % THEMES.length];
+    setTheme(next); toast("theme: " + next);
+  });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: a custom cursor (dot + trailing ring) that grows over anything clickable,
+// and "magnetic" buttons that lean toward the mouse. Only on devices with a mouse.
+(function () {
+  if (!matchMedia("(pointer: fine)").matches || REDUCED) return;
+  document.body.classList.add("cc");
+  var dot = $("#cdot"), ring = $("#cring"), mx = -100, my = -100, rx = -100, ry = -100;
+  addEventListener("mousemove", function (e) { mx = e.clientX; my = e.clientY; dot.style.left = mx + "px"; dot.style.top = my + "px"; });
+  (function loop() { rx += (mx - rx) * .18; ry += (my - ry) * .18; ring.style.left = rx + "px"; ring.style.top = ry + "px"; requestAnimationFrame(loop); })();
+  document.addEventListener("mouseover", function (e) { ring.classList.toggle("big", !!e.target.closest("a,button,input,.card")); });
+  document.querySelectorAll(".btn").forEach(function (b) {
+    b.addEventListener("mousemove", function (e) { var r = b.getBoundingClientRect(); b.style.transform = "translate(" + ((e.clientX - r.left - r.width / 2) * .25) + "px," + ((e.clientY - r.top - r.height / 2) * .35) + "px)"; });
+    b.addEventListener("mouseleave", function () { b.style.transform = ""; });
+  });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: my local time in Bengaluru in the menu bar, ticking every second.
+(function () {
+  var c = $("#clock");
+  function tick() { c.textContent = "BLR " + new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the 3D "neural network" in the hero. Nodes are my skills placed on a sphere;
+// it spins slowly, you can drag to rotate it, and nearby nodes are linked like neurons.
+(function () {
+  var cv = $("#net"), ctx = cv.getContext("2d");
+  var labels = ["Python", "JS", "LLMs", "Git", "Linux", "DSA", "HTML", "CSS", "Groq", "AI/ML", "Vercel", "ICPC", "SIH", "Embeddings", "Tokens", "SSE"];
+  var pts = [], N = 70, i;
+  for (i = 0; i < N; i++) {                         // spread points evenly on a sphere (Fibonacci sphere)
+    var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
+    pts.push({ x: Math.cos(th) * r, y: y, z: Math.sin(th) * r, label: i % 4 === 0 ? labels[(i / 4) % labels.length] : null });
+  }
+  var ax = .3, ay = 0, vx = 0, vy = .004, drag = false, lx = 0, ly = 0, col = "#00ff41", rgb = "0,255,65";
+  function readCol() { var cs = getComputedStyle(document.body); col = cs.getPropertyValue("--green").trim(); rgb = cs.getPropertyValue("--rgb").trim(); }
+  readCol(); document.addEventListener("themechange", readCol);
+  function size() { var b = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = b.width * d; cv.height = b.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  size(); addEventListener("resize", size);
+  function down(x, y) { drag = true; lx = x; ly = y; }
+  function move(x, y) { if (!drag) return; vy = (x - lx) * .0006; vx = (y - ly) * .0006; ay += (x - lx) * .008; ax += (y - ly) * .008; lx = x; ly = y; }
+  cv.addEventListener("mousedown", function (e) { down(e.clientX, e.clientY); });
+  addEventListener("mousemove", function (e) { move(e.clientX, e.clientY); });
+  addEventListener("mouseup", function () { drag = false; });
+  cv.addEventListener("touchstart", function (e) { down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  cv.addEventListener("touchmove", function (e) { move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  cv.addEventListener("touchend", function () { drag = false; });
+  function frame() {
+    var w = cv.clientWidth, h = cv.clientHeight, R = Math.min(w, h) * .38, cx = w / 2, cy = h / 2;
+    if (!drag) { ay += vy; ax += vx; vx *= .96; vy += (.004 - vy) * .02; }
+    var ca = Math.cos(ax), sa = Math.sin(ax), cb = Math.cos(ay), sb = Math.sin(ay);
+    var P = pts.map(function (p) {
+      var x = p.x * cb - p.z * sb, z = p.x * sb + p.z * cb, y = p.y * ca - z * sa; z = p.y * sa + z * ca;
+      var s = 2.4 / (2.4 + z);
+      return { x: cx + x * R * s, y: cy + y * R * s, z: z, s: s, label: p.label };
+    });
+    ctx.clearRect(0, 0, w, h);
+    for (var a = 0; a < N; a++) for (var b = a + 1; b < N; b++) {
+      var dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y, dz = pts[a].z - pts[b].z, d = dx * dx + dy * dy + dz * dz;
+      if (d < .12) { var al = (1 - d / .12) * .5 * ((2 - P[a].z - P[b].z) / 4 + .2); ctx.strokeStyle = "rgba(" + rgb + "," + al + ")"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke(); }
+    }
+    var t = Date.now() / 400;
+    P.slice().sort(function (p, q) { return q.z - p.z; }).forEach(function (p, k) {
+      var front = (1 - p.z) / 2;
+      ctx.globalAlpha = .25 + front * .75;
+      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = p.label ? 12 : 4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, (p.label ? 3.2 : 1.8) * p.s + (p.label ? Math.sin(t + k) * .6 : 0), 0, 7); ctx.fill();
+      if (p.label && front > .45) { ctx.shadowBlur = 0; ctx.font = "11px ui-monospace, monospace"; ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--head"); ctx.fillText(p.label, p.x + 7, p.y + 4); }
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    requestAnimationFrame(frame);
+  }
+  if (REDUCED) { vy = 0; }
+  frame();
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the endless scrolling strip of tech names under the hero.
+(function () {
+  var items = ["Python", "LLMs", "Groq", "Git", "GitHub Actions", "Linux", "Vercel", "ffmpeg", "DSA", "ICPC", "Hackathons"];
+  var html = items.map(function (t) { return "<span>" + t + "</span>"; }).join("");
+  $("#mq").innerHTML = html + html;   // twice, so the loop is seamless
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: "decrypts" each section heading when it scrolls into view: random characters
+// settle into the real text, left to right.
+(function () {
+  if (REDUCED) return;
+  var glyphs = "!<>-_\\/[]{}=+*^?#01アカサ";
+  function scramble(el) {
+    var final = el.textContent, n = 0, total = final.length;
+    var id = setInterval(function () {
+      el.textContent = final.split("").map(function (ch, i) { return i < n || ch === " " ? ch : glyphs[(Math.random() * glyphs.length) | 0]; }).join("");
+      n += Math.max(1, total / 22);
+      if (n >= total) { el.textContent = final; clearInterval(id); }
+    }, 40);
+  }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { scramble(e.target); io.unobserve(e.target); } }); }, { threshold: .6 });
+  document.querySelectorAll("section h2").forEach(function (h) { io.observe(h); });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the donut chart of languages across my repos, using GitHub's language field.
+(function () {
+  var cv = $("#donut"), ctx = cv.getContext("2d"), list = $("#langList"), data = null;
+  var PAL = ["var(--green)", "#ffd479", "#9be9ff", "#ff7ab6", "#b28dff", "#ff9f43", "#7dffa0"];
+  function colour(i) { return i === 0 ? getComputedStyle(document.body).getPropertyValue("--green").trim() : PAL[i]; }
+  function draw() {
+    if (!data) return;
+    var total = data.reduce(function (a, d) { return a + d[1]; }, 0), start = -Math.PI / 2;
+    ctx.clearRect(0, 0, 400, 400);
+    data.forEach(function (d, i) {
+      var ang = d[1] / total * Math.PI * 2;
+      ctx.beginPath(); ctx.strokeStyle = colour(i); ctx.lineWidth = 46; ctx.arc(200, 200, 140, start + .02, start + ang - .02); ctx.stroke();
+      start += ang;
+    });
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--head"); ctx.font = "bold 56px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.fillText(total, 200, 210);
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--dim"); ctx.font = "20px ui-monospace, monospace"; ctx.fillText("repos", 200, 244);
+    list.innerHTML = data.map(function (d, i) { return '<li><i style="background:' + colour(i) + '"></i>' + esc(d[0]) + '<b>' + Math.round(d[1] / total * 100) + '%</b></li>'; }).join("");
+  }
+  window.ghData.then(function (g) {
+    var c = {};
+    g.repos.filter(function (r) { return !r.fork; }).forEach(function (r) { var l = r.language || "Other"; c[l] = (c[l] || 0) + 1; });
+    data = Object.keys(c).map(function (k) { return [k, c[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 7);
+    draw();
+  }).catch(function () { list.innerHTML = "<li>couldn't reach GitHub</li>"; });
+  document.addEventListener("themechange", draw);
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: project filter buttons, and the "details" pop-up with the story of each project.
+(function () {
+  var INFO = {
+    explorer: { t: "LLM Pipeline Explorer", path: "~/projects/llm-pipeline-explorer", why: "I wanted to see what a language model actually does with a sentence, not just read about it.", pts: ["Builds a vocabulary and tokenizes sentences step by step", "Plots sentence embeddings in an interactive 3D space", "Compares spelling-based vs meaning-based similarity", "Runs fully in the browser with Transformers.js, no server"], live: "https://llm-pipeline-explorer-flame.vercel.app", code: "https://github.com/shyam2008-crypto/llm-pipeline-explorer" },
+    playground: { t: "LLM Playground", path: "~/projects/llm-playground", why: "A place to experiment with real model calls and see everything that comes back.", pts: ["Streams answers live over Server-Sent Events", "Shows reasoning, web-search sources, speed and token usage", "Exports each request as curl and Python code", "Prompt analyser that spots zero-, one- and few-shot prompts", "One HTML file, zero dependencies"], live: "https://llm-playground-rho-five.vercel.app", code: "https://github.com/shyam2008-crypto/llm-playground" },
+    detective: { t: "The Digital Detective", path: "~/projects/digital-detective-8079", why: "Nine missions to learn how a computer really works, from the ground up.", pts: ["Terminal commands and the Linux file system", "Operating systems and how programs run", "Number systems, with a Python base converter", "Git, GitHub and networking basics"], code: "https://github.com/shyam2008-crypto/digital-detective-8079" },
+    railway: { t: "AI Railway Maintenance Planner", path: "~/hackathons/sih", why: "Smart India Hackathon problem: railway maintenance from many departments clashes and causes downtime.", pts: ["Combines maintenance requests from multiple departments", "Schedules them into optimal time blocks", "Weighs train timetables and how critical each asset is", "Goal: less downtime, more of the railway running"] }
+  };
+  var ov = $("#projOv"), body = $("#projBody");
+  function openP(k) {
+    var p = INFO[k]; if (!p) return;
+    $("#projPath").textContent = p.path;
+    body.innerHTML = "<h3>" + p.t + "</h3><p style='color:#b5d9bf;margin:0'>" + p.why + "</p><ul>" + p.pts.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul><div class='btns'>" +
+      (p.live ? "<a class='btn solid' href='" + p.live + "' target='_blank' rel='noopener'>open live ↗</a>" : "") + (p.code ? "<a class='btn' href='" + p.code + "' target='_blank' rel='noopener'>view code</a>" : "") + "</div>";
+    ov.classList.add("open");
+  }
+  window.openProject = openP;
+  document.querySelectorAll(".det").forEach(function (b) { b.addEventListener("click", function () { openP(b.closest(".card").dataset.k); }); });
+  $("#filters").addEventListener("click", function (e) {
+    var f = e.target.dataset.f; if (!f) return;
+    this.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === e.target); });
+    document.querySelectorAll("#featured .card").forEach(function (c) { c.classList.toggle("hide", f !== "all" && c.dataset.cat.split(" ").indexOf(f) === -1); });
+  });
+  document.querySelectorAll(".overlay").forEach(function (o) {
+    o.addEventListener("click", function (e) { if (e.target === o || e.target.hasAttribute("data-close")) o.classList.remove("open"); });
+  });
+  addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(function (o) { o.classList.remove("open"); }); });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the Ctrl+K / ⌘K command palette. Type to filter, arrows to move, Enter to run.
+(function () {
+  var ov = $("#palOv"), inp = $("#palIn"), ul = $("#palList"), sel = 0, shown = [];
+  function go(id) { return function () { $(id).scrollIntoView(); }; }
+  var ACTIONS = [
+    ["Go to About", "section", go("#about")], ["Go to Skills", "section", go("#skills")], ["Go to Terminal", "section", function () { $("#terminal").scrollIntoView(); setTimeout(function () { $("#cmd").focus(); }, 400); }],
+    ["Go to Projects", "section", go("#projects")], ["Go to Mechanisms", "section", go("#mechanisms")], ["Go to Achievements", "section", go("#achievements")], ["Go to Contact", "section", go("#contact")],
+    ["Download resume", "file", function () { window.termCmds.resume(); }],
+    ["Copy email", "action", function () { $("#copyMail").click(); }],
+    ["Open GitHub", "link", function () { open("https://github.com/" + USER, "_blank"); }],
+    ["Open LinkedIn", "link", function () { open("https://www.linkedin.com/in/gana-shyam-3b4359255/", "_blank"); }],
+    ["Open LLM Playground", "live app", function () { open("https://llm-playground-rho-five.vercel.app", "_blank"); }],
+    ["Open LLM Pipeline Explorer", "live app", function () { open("https://llm-pipeline-explorer-flame.vercel.app", "_blank"); }],
+    ["Theme: Matrix", "theme", function () { setTheme("matrix"); }], ["Theme: Cyber", "theme", function () { setTheme("cyber"); }], ["Theme: Stark", "theme", function () { setTheme("stark"); }],
+    ["Toggle Matrix rain", "fx", function () { window.toggleRain(); }],
+    ["Play Snake", "game", function () { $("#terminal").scrollIntoView(); setTimeout(function () { window.termRun("snake"); }, 300); }]
+  ];
+  function render() {
+    var q = inp.value.toLowerCase();
+    shown = ACTIONS.filter(function (a) { return a[0].toLowerCase().indexOf(q) > -1 || a[1].indexOf(q) > -1; });
+    sel = Math.min(sel, Math.max(0, shown.length - 1));
+    ul.innerHTML = shown.map(function (a, i) { return '<li data-i="' + i + '" class="' + (i === sel ? "sel" : "") + '">' + a[0] + "<span>" + a[1] + "</span></li>"; }).join("") || "<li>no match</li>";
+  }
+  function openPal() { ov.classList.add("open"); inp.value = ""; sel = 0; render(); setTimeout(function () { inp.focus(); }, 30); }
+  function run(i) { var a = shown[i]; if (!a) return; ov.classList.remove("open"); a[2](); }
+  $("#palBtn").addEventListener("click", openPal);
+  addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); ov.classList.contains("open") ? ov.classList.remove("open") : openPal(); } });
+  inp.addEventListener("input", function () { sel = 0; render(); });
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { sel = Math.min(shown.length - 1, sel + 1); render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
+    else if (e.key === "Enter") run(sel);
+  });
+  ul.addEventListener("click", function (e) { var li = e.target.closest("li"); if (li && li.dataset.i) run(+li.dataset.i); });
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: extra terminal commands: neofetch (system info card), theme, and a playable Snake game.
+(function () {
+  var C = window.termCmds;
+  C.neofetch = function () {
+    var art = ["   ███████╗", "   ██╔════╝", "   ███████╗", "   ╚════██║", "   ███████║", "   ╚══════╝"];
+    var info = ["guest@shyam.os", "──────────────", "OS:     shyam.os v4.0", "Host:   Newton School of Technology", "Shell:  python3 / bash", "Focus:  AI · LLMs · DSA", "Theme:  " + document.body.dataset.theme, "Uptime: class of 2030"];
+    var out = [];
+    for (var i = 0; i < Math.max(art.length, info.length); i++) out.push('<span class="art">' + (art[i] || "           ") + "</span>   " + esc(info[i] || ""));
+    return out.join("\n");
+  };
+  C.theme = function () { return "usage: theme matrix | cyber | stark"; };
+  var run0 = window.termRun;
+  window.termRun = function (raw) {
+    var p = raw.trim().split(/\s+/);
+    if (p[0] === "theme" && p[1]) { run0("theme"); var ok = setTheme(p[1].toLowerCase()); var o = $("#out"); o.lastChild.innerHTML = ok ? "theme set to " + esc(p[1]) : '<span class="e">unknown theme</span>'; return; }
+    run0(raw);
+  };
+  // re-wire the input so the new commands (and "theme x") go through the wrapper
+  var inp = $("#cmd");
+  inp.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && /^theme\s+\S/.test(inp.value.trim())) { e.stopImmediatePropagation(); window.termRun(inp.value); inp.value = ""; }
+  }, true);
+
+  // ---- Snake ----
+  var wrap = $("#snakeWrap"), cv = $("#snake"), ctx = cv.getContext("2d"), G = 20, W = 20, H = 12, timer = null, snake, dir, nd, food, score;
+  function place() { do { food = { x: (Math.random() * W) | 0, y: (Math.random() * H) | 0 }; } while (snake.some(function (s) { return s.x === food.x && s.y === food.y; })); }
+  function end(msg) { clearInterval(timer); timer = null; wrap.classList.remove("on"); window.termPrint(msg); var best = +(localStorage.getItem("snakeBest") || 0); if (score > best) { localStorage.setItem("snakeBest", score); window.termPrint('<span class="c">new high score!</span>'); } inp.focus(); }
+  function step() {
+    dir = nd;
+    var h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (h.x < 0 || h.y < 0 || h.x >= W || h.y >= H || snake.some(function (s) { return s.x === h.x && s.y === h.y; })) return end("game over · score " + score);
+    snake.unshift(h);
+    if (h.x === food.x && h.y === food.y) { score++; place(); } else snake.pop();
+    var col = getComputedStyle(document.body).getPropertyValue("--green").trim();
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#ffd479"; ctx.fillRect(food.x * G + 4, food.y * G + 4, G - 8, G - 8);
+    snake.forEach(function (s, i) { ctx.fillStyle = col; ctx.globalAlpha = i ? .75 : 1; ctx.fillRect(s.x * G + 1, s.y * G + 1, G - 2, G - 2); });
+    ctx.globalAlpha = 1; ctx.fillStyle = "#8fb59a"; ctx.font = "12px monospace"; ctx.fillText("score " + score, 6, 14);
+  }
+  C.snake = function () {
+    if (timer) return "already playing";
+    snake = [{ x: 5, y: 6 }, { x: 4, y: 6 }, { x: 3, y: 6 }]; dir = nd = { x: 1, y: 0 }; score = 0; place();
+    wrap.classList.add("on"); inp.blur(); timer = setInterval(step, 110);
+    return "snake started. best: " + (localStorage.getItem("snakeBest") || 0);
+  };
+  addEventListener("keydown", function (e) {
+    if (!timer) return;
+    var k = e.key.toLowerCase(), m = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] }[k];
+    if (k === "escape") return end("quit · score " + score);
+    if (m) { e.preventDefault(); if (m[0] !== -dir.x || m[1] !== -dir.y) nd = { x: m[0], y: m[1] }; }
+  });
+  // add the new commands to the quick buttons
+  var q = $("#quick");
+  ["neofetch", "snake", "theme stark"].forEach(function (c) { var b = document.createElement("button"); b.dataset.c = c; b.textContent = c; q.appendChild(b); });
+  q.addEventListener("click", function (e) { var c = e.target.dataset.c; if (c && /^theme /.test(c)) { e.stopPropagation(); window.termRun(c); } }, true);
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: the Konami code (↑ ↑ ↓ ↓ ← → ← → B A) unlocks a hidden "hacker mode" burst.
+(function () {
+  var seq = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"], pos = 0;
+  addEventListener("keydown", function (e) {
+    pos = e.key.toLowerCase() === seq[pos] ? pos + 1 : 0;
+    if (pos === seq.length) { pos = 0; document.body.animate([{ filter: "hue-rotate(0deg)" }, { filter: "hue-rotate(360deg)" }], { duration: 1500 }); toast("ACCESS GRANTED · you found the secret"); }
+  });
+})();
+</script>
+<script>
+// WHAT THIS DOES: tells the code rain which colour the current theme uses.
+window.RAIN_C = getComputedStyle(document.body).getPropertyValue("--green").trim();
+document.dispatchEvent(new Event("themechange"));
+</script>
+
+<script>
+// WHAT THIS DOES: tracks how fast you scroll (used by the gears) and turns the little gear in the menu.
+(function () {
+  var last = scrollY, g = $("#navGear");
+  window.scrollSpeed = 0;
+  addEventListener("scroll", function () {
+    window.scrollSpeed = Math.min(40, Math.abs(scrollY - last)); last = scrollY;
+    g.style.transform = "rotate(" + (scrollY * .6) + "deg)";
+  }, { passive: true });
+  (function decay() { window.scrollSpeed *= .92; requestAnimationFrame(decay); })();
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: a live gear train. Three spur gears mesh correctly (each turns opposite to its
+// neighbour at a speed set by the tooth ratio). Change the driver's teeth and watch the output speed.
+(function () {
+  var cv = $("#gears"), ctx = cv.getContext("2d"), t1 = $("#gT1"), sp = $("#gSp"), out = $("#gOut");
+  var N2 = 12, N3 = 18, a1 = 0, W, H;
+  function size() { var d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  size(); addEventListener("resize", size);
+  function gear(x, y, N, m, ang, fill) {   // draws one gear: N teeth, module m (tooth size), turned to angle ang
+    var r = m * N / 2, ra = r + m, rd = r - 1.25 * m, step = Math.PI * 2 / N;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.beginPath();
+    for (var i = 0; i < N; i++) {
+      var c = i * step;
+      ctx.lineTo(rd * Math.cos(c - step * .5), rd * Math.sin(c - step * .5));
+      ctx.lineTo(rd * Math.cos(c - step * .28), rd * Math.sin(c - step * .28));
+      ctx.lineTo(ra * Math.cos(c - step * .15), ra * Math.sin(c - step * .15));
+      ctx.lineTo(ra * Math.cos(c + step * .15), ra * Math.sin(c + step * .15));
+      ctx.lineTo(rd * Math.cos(c + step * .28), rd * Math.sin(c + step * .28));
+    }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, 7); ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 2; ctx.stroke();
+    for (var k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(Math.cos(k * 1.2566) * r * .35, Math.sin(k * 1.2566) * r * .35, r * .1, 0, 7); ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(0, 0, m * 1.2, 0, 7); ctx.fillStyle = "#111"; ctx.fill();
+    ctx.restore();
+  }
+  // angle the driven gear needs so its teeth sit in the driver's gaps (contact along direction th)
+  function meshAngle(aA, NA, NB, th) { return th + Math.PI - Math.PI / NB + (th - aA) * NA / NB; }
+  var lastT = performance.now();
+  function frame(t) {
+    var dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+    var N1 = +t1.value, s = +sp.value, cs = getComputedStyle(document.body);
+    var cA = cs.getPropertyValue("--green").trim(), cB = cs.getPropertyValue("--c2").trim(), cC = cs.getPropertyValue("--c3").trim();
+    var m = Math.min(W / (N1 + N2 + N3 + 6), H / (N1 + 6), 9);
+    var r1 = m * N1 / 2, r2 = m * N2 / 2, r3 = m * N3 / 2, th23 = -0.45;
+    var x1 = r1 + m * 2, y1 = H / 2 + m * 2, x2 = x1 + r1 + r2, y2 = y1;
+    var x3 = x2 + (r2 + r3) * Math.cos(th23), y3 = y2 + (r2 + r3) * Math.sin(th23);
+    var off = (W - (x3 + r3 + m * 2)) / 2; x1 += off; x2 += off; x3 += off;
+    a1 += dt * (.6 * s + window.scrollSpeed * .05);
+    var a2 = meshAngle(a1, N1, N2, 0), a3 = meshAngle(a2, N2, N3, th23);
+    ctx.clearRect(0, 0, W, H);
+    gear(x1, y1, N1, m, a1, cA); gear(x2, y2, N2, m, a2, cB); gear(x3, y3, N3, m, a3, cC);
+    requestAnimationFrame(frame);
+  }
+  function text() {
+    var N1 = +t1.value; $("#gT1v").textContent = N1; $("#gSpv").textContent = (+sp.value).toFixed(1) + "×";
+    out.textContent = "driver " + N1 + "T → idler " + N2 + "T → output " + N3 + "T\nratio " + N1 + ":" + N3 + " = output turns " + (N1 / N3).toFixed(2) + "× the driver, same direction\n(the idler only flips direction; its size doesn't change the ratio)";
+  }
+  t1.addEventListener("input", text); sp.addEventListener("input", text); text();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: a four-bar linkage simulator. It solves the loop each frame (circle intersection),
+// draws the links, traces the coupler curve, and checks Grashof's rule to name the mechanism type.
+(function () {
+  var cv = $("#fourbar"), ctx = cv.getContext("2d"), A = $("#fA"), C = $("#fC"), out = $("#fOut");
+  var d = 170, b = 150, th = 0, dir = 1, trace = [], W, H;
+  function size() { var k = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * k; cv.height = H * k; ctx.setTransform(k, 0, 0, k, 0, 0); }
+  size(); addEventListener("resize", size);
+  function solve(a, c, t) {   // returns joint positions, or null if the links can't close at this crank angle
+    var Ax = a * Math.cos(t), Ay = a * Math.sin(t), dx = d - Ax, dy = -Ay, L = Math.hypot(dx, dy);
+    if (L > b + c || L < Math.abs(b - c)) return null;
+    var p = (b * b - c * c + L * L) / (2 * L), h = Math.sqrt(Math.max(0, b * b - p * p));
+    var mx = Ax + p * dx / L, my = Ay + p * dy / L;
+    var Bx = mx - h * dy / L, By = my + h * dx / L;          // "open" assembly
+    var ux = (Bx - Ax) / b, uy = (By - Ay) / b;              // coupler point: off the middle of AB
+    return { Ax: Ax, Ay: Ay, Bx: Bx, By: By, Px: Ax + ux * b * .5 - uy * 45, Py: Ay + uy * b * .5 + ux * 45 };
+  }
+  function kind(a, c) {
+    var L = [a, b, c, d], s = Math.min.apply(0, L), l = Math.max.apply(0, L), sum = a + b + c + d;
+    var grashof = s + l <= sum - s - l;
+    var name = !grashof ? "non-Grashof: triple rocker (no link turns fully)" : s === a ? "crank-rocker (crank turns fully, rocker swings)" : s === d ? "double crank (drag link)" : s === b ? "double rocker" : "rocker-crank";
+    return "a=" + a + " b=" + b + " c=" + c + " d(ground)=" + d + "\ns + l = " + (s + l) + (grashof ? " ≤ " : " > ") + "p + q = " + (sum - s - l) + "\n→ " + name;
+  }
+  function reset() { trace = []; $("#fAv").textContent = A.value; $("#fCv").textContent = C.value; out.textContent = kind(+A.value, +C.value); }
+  A.addEventListener("input", reset); C.addEventListener("input", reset); reset();
+  function frame() {
+    var a = +A.value, c = +C.value, cs = getComputedStyle(document.body);
+    var g = cs.getPropertyValue("--green").trim(), c2 = cs.getPropertyValue("--c2").trim(), c3 = cs.getPropertyValue("--c3").trim(), dim = cs.getPropertyValue("--dim").trim();
+    var nt = th + dir * (.03 + window.scrollSpeed * .003), s = solve(a, c, nt);
+    if (!s) { dir = -dir; s = solve(a, c, th); } else th = nt;   // can't go further: swing back
+    ctx.clearRect(0, 0, W, H);
+    if (!s) { ctx.fillStyle = dim; ctx.font = "13px monospace"; ctx.fillText("these lengths can't be assembled", 20, 30); return requestAnimationFrame(frame); }
+    var sc = Math.min(W / (d + 2 * a + 120), H / 300), ox = (W - d * sc) / 2, oy = H * .62;
+    function X(x) { return ox + x * sc; } function Y(y) { return oy - y * sc; }
+    trace.push([s.Px, s.Py]); if (trace.length > 600) trace.shift();
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = c3; ctx.lineWidth = 1.5; ctx.beginPath();
+    trace.forEach(function (p, i) { i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.stroke(); ctx.setLineDash([]);
+    // ground hatching
+    ctx.strokeStyle = dim; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(d), Y(0)); ctx.stroke();
+    [0, d].forEach(function (x) { for (var k = -2; k < 3; k++) { ctx.beginPath(); ctx.moveTo(X(x) + k * 6, Y(0) + 10); ctx.lineTo(X(x) + k * 6 - 6, Y(0) + 18); ctx.stroke(); } });
+    function link(x1, y1, x2, y2, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x2), Y(y2)); ctx.stroke(); }
+    link(0, 0, s.Ax, s.Ay, g, 7);                       // crank
+    ctx.fillStyle = c2; ctx.globalAlpha = .25; ctx.beginPath(); ctx.moveTo(X(s.Ax), Y(s.Ay)); ctx.lineTo(X(s.Bx), Y(s.By)); ctx.lineTo(X(s.Px), Y(s.Py)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    link(s.Ax, s.Ay, s.Bx, s.By, c2, 6);                // coupler
+    link(s.Ax, s.Ay, s.Px, s.Py, c2, 2); link(s.Bx, s.By, s.Px, s.Py, c2, 2);
+    link(d, 0, s.Bx, s.By, c3, 7);                      // rocker
+    [[0, 0], [d, 0], [s.Ax, s.Ay], [s.Bx, s.By]].forEach(function (p) { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 7); ctx.fillStyle = cs.getPropertyValue("--surface").trim(); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = g; ctx.stroke(); });
+    ctx.beginPath(); ctx.arc(X(s.Px), Y(s.Py), 4, 0, 7); ctx.fillStyle = c3; ctx.fill();
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+
+<script>
+// WHAT THIS DOES: adds the "mechanisms" terminal command.
+(function () {
+  var C = window.termCmds;
+  C.mechanisms = function () { $("#mechanisms").scrollIntoView(); return "scrolling to the gear train and four-bar linkage …"; };
+  var help = C.help;
+  C.help = function () { return help() + '\n  <span class="c">mechanisms</span>   gears and linkages'; };
 })();
 </script>
 </body>
